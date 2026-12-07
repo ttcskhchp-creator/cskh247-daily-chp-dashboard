@@ -500,9 +500,10 @@
                             <input type="date" id="filterEndDate" onchange="applyCustomDateFilter()" class="bg-transparent text-xs text-slate-200 focus:outline-none cursor-pointer font-num w-full sm:w-28">
                         </div>
                     </div>
-                    <div class="grid grid-cols-3 sm:flex items-center gap-2 sm:gap-2.5 w-full lg:w-auto justify-end">
+                    <div class="grid grid-cols-2 sm:flex items-center gap-2 sm:gap-2.5 w-full lg:w-auto justify-end">
                         <button onclick="setQuickFilter('7')" id="btn-quick-7" class="w-full sm:w-auto text-center px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition active:scale-95 shadow">7 Ngày Cuối</button>
                         <button onclick="setQuickFilter('14')" id="btn-quick-14" class="w-full sm:w-auto text-center px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition active:scale-95 shadow">14 Ngày Cuối</button>
+                        <button onclick="setQuickFilter('4w')" id="btn-quick-4w" class="w-full sm:w-auto text-center px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition active:scale-95 shadow">4 Tuần (CN-T7)</button>
                         <button onclick="setQuickFilter('all')" id="btn-quick-all" class="w-full sm:w-auto text-center px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition active:scale-95 shadow">Tất Cả</button>
                     </div>
                 </div>
@@ -689,6 +690,73 @@
                         <span class="font-bold">Cloud Supabase Database</span>
                         <span class="text-emerald-500 font-bold flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block shadow-[0_0_8px_#10b981]"></span> Hoạt động tốt</span>
                     </div>
+                </div>
+            </div>
+
+            <!-- TỔNG HỢP 5 NHÓM CHÍNH THEO TUẦN (CN -> T7) & BÓC TÁCH HÓA ĐƠN TÂN VŨ / CHÙA VẼ -->
+            <div id="weekly5GroupsSection" class="glass-panel art-stack p-6 rounded-2xl space-y-5">
+                <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
+                    <div>
+                        <h2 class="text-lg font-bold flex items-center gap-2.5 flex-wrap">
+                            <i class="fa-solid fa-layer-group text-emerald-500"></i>
+                            <span>Tổng Hợp 5 Nhóm Vấn Đề Chính Theo Tuần (CN → T7)</span>
+                            <span id="weeklyRangeBadge" class="text-[10px] font-num font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">4 tuần gần nhất</span>
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-1">1 tuần tính từ Chủ Nhật đến Thứ 7 • Tự động bóc tách nhóm <strong class="text-emerald-400">Hóa đơn - thanh toán</strong> theo Cảng Tân Vũ & Cảng Chùa Vẽ từ cột <strong>Nhân viên</strong> trong file Excel Bot</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 w-full xl:w-auto justify-start xl:justify-end">
+                        <!-- Chuyển chế độ: 4 Tuần gần nhất / Theo bộ lọc ngày -->
+                        <div class="bg-slate-900 border border-slate-800 rounded-xl p-1 flex gap-1 shadow-inner">
+                            <button type="button" onclick="setWeeklyViewMode('4w')" id="btn-weekly-mode-4w" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold transition active:scale-95 shadow">4 Tuần Gần Nhất</button>
+                            <button type="button" onclick="setWeeklyViewMode('filtered')" id="btn-weekly-mode-filtered" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-xs font-bold transition active:scale-95">Theo Khoảng Lọc</button>
+                        </div>
+
+                        <!-- Chọn kiểu biểu đồ 5 nhóm -->
+                        <div class="bg-slate-900 border border-slate-800 rounded-xl p-1 flex gap-1 shadow-inner">
+                            <button type="button" onclick="setWeeklyChartType('stacked')" id="btn-wchart-stacked" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold transition active:scale-95 shadow">Cột Chồng</button>
+                            <button type="button" onclick="setWeeklyChartType('grouped')" id="btn-wchart-grouped" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-xs font-bold transition active:scale-95">Cột Nhóm</button>
+                            <button type="button" onclick="setWeeklyChartType('line')" id="btn-wchart-line" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-xs font-bold transition active:scale-95">Đường</button>
+                        </div>
+
+                        <!-- Nạp bổ sung file Excel Bot từ máy tính (nếu cần) -->
+                        <input type="file" id="manualBotExcelInput" multiple accept=".xlsx,.xls,.csv" onchange="handleManualBotExcelUpload(event)" class="hidden">
+                        <button type="button" onclick="document.getElementById('manualBotExcelInput').click()" title="Nạp thêm hoặc ghi đè file Excel thô từ Bot để bóc tách cột Nhân viên (Tân Vũ / Chùa Vẽ)" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-400 text-xs font-bold border border-emerald-500/30 transition active:scale-95 flex items-center gap-1.5 shadow">
+                            <i class="fa-solid fa-file-import"></i> <span>Nạp Excel Bot</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Thanh trạng thái bóc tách dữ liệu Hóa đơn Tân Vũ / Chùa Vẽ -->
+                <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl py-2 px-4 text-xs text-slate-400 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 shadow-inner">
+                    <div class="flex items-center gap-2">
+                        <span id="weeklyExcelDot" class="inline-block w-2 h-2 rounded-full bg-amber-500 animate-pulse flex-shrink-0"></span>
+                        <span id="weeklyExcelStatus" class="text-xs font-medium">Đang chuẩn bị dữ liệu bóc tách Hóa đơn - thanh toán (Tân Vũ / Chùa Vẽ)...</span>
+                    </div>
+                    <div id="weeklyExtraCatsHint" class="text-[11px] text-slate-500 font-medium"></div>
+                </div>
+
+                <!-- 5 Thẻ Tóm Tắt Nhóm Chính (Màu theo bảng chuẩn) -->
+                <div id="weekly5GroupCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+
+                <!-- Biểu Đồ Xu Hướng 5 Nhóm Theo Tuần -->
+                <div class="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-4">
+                    <div class="relative w-full min-h-[300px]">
+                        <canvas id="weekly5GroupChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Bảng Ma Trận 5 Nhóm Chính Theo Tuần + Bóc Tách Tân Vũ / Chùa Vẽ -->
+                <div class="overflow-x-auto rounded-xl border border-slate-800 shadow-sm">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr id="weekly5TableHeader" class="bg-slate-100 dark:bg-slate-900/95 text-slate-700 dark:text-slate-400 border-b border-slate-300 dark:border-slate-800 font-num tracking-wider text-[11px]">
+                                <th class="p-3.5 font-bold text-center w-12 uppercase">STT</th>
+                                <th class="p-3.5 font-bold min-w-[230px] uppercase">VẤN ĐỀ (5 NHÓM CHÍNH)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="weekly5TableBody" class="divide-y divide-slate-800/60 font-num"></tbody>
+                    </table>
                 </div>
             </div>
 
@@ -1019,6 +1087,12 @@
             if (trendChartInstance) { trendChartInstance.options.scales.y.grid.color = gridColor; trendChartInstance.options.scales.y.ticks.color = textColor; trendChartInstance.options.scales.x.ticks.color = textColor; trendChartInstance.update(); }
             if (categoryChartInstance) { categoryChartInstance.options.plugins.legend.labels.color = textColor; categoryChartInstance.update(); }
             if (unitChartInstance) { if (unitChartInstance.options.scales.y) unitChartInstance.options.scales.y.grid.color = gridColor; unitChartInstance.update(); }
+            if (weekly5GroupChartInstance) {
+                if (weekly5GroupChartInstance.options.scales.y) { weekly5GroupChartInstance.options.scales.y.grid.color = gridColor; weekly5GroupChartInstance.options.scales.y.ticks.color = textColor; }
+                if (weekly5GroupChartInstance.options.scales.x) { weekly5GroupChartInstance.options.scales.x.ticks.color = textColor; }
+                if (weekly5GroupChartInstance.options.plugins && weekly5GroupChartInstance.options.plugins.legend) { weekly5GroupChartInstance.options.plugins.legend.labels.color = textColor; }
+                weekly5GroupChartInstance.update();
+            }
         }
 
         let alertThresholds = {
@@ -1031,6 +1105,13 @@
         let database = []; let filteredData = []; let incidentsList = []; let isTopAreaCollapsed = false;
         let currentChartType = 'bar'; let currentUnitChartType = 'bar';
         let trendChartInstance = null; let categoryChartInstance = null; let unitChartInstance = null;
+        let weekly5GroupChartInstance = null;
+        let weeklyViewMode = '4w'; // '4w' = 4 tuần gần nhất (CN->T7), 'filtered' = theo khoảng lọc
+        let weeklyChartType = 'stacked'; // 'stacked' | 'grouped' | 'line'
+        const invoiceExcelCache = {}; // bucketPath -> parsed breakdown
+        const invoiceFetchInFlight = {}; // bucketPath -> Promise
+        const manualInvoiceByDate = {}; // YYYY-MM-DD -> { tanvu, chuave, both, other, total }
+        let lastWeeklySummary = null;
 
         window.addEventListener('DOMContentLoaded', async () => {
             initTheme(); initPalette(); initCharts();
@@ -1449,6 +1530,26 @@
                 document.getElementById('filterStartDate').value = ''; 
                 document.getElementById('filterEndDate').value = '';
                 filteredData = [...database];
+            } else if (type === '4w') {
+                if (database.length > 0) {
+                    const latestYMD = toYMDString(database[database.length - 1].date);
+                    const latestWeek = getSunSatWeekRange(latestYMD);
+                    if (latestWeek) {
+                        const start4W = new Date(latestWeek.start.getFullYear(), latestWeek.start.getMonth(), latestWeek.start.getDate() - 21);
+                        const startStr = formatDateYMD(start4W);
+                        const endStr = latestWeek.endYMD;
+                        document.getElementById('filterStartDate').value = startStr;
+                        document.getElementById('filterEndDate').value = endStr;
+                        filteredData = database.filter(item => {
+                            const iDate = toYMDString(item.date);
+                            return iDate >= startStr && iDate <= endStr;
+                        });
+                    } else {
+                        filteredData = [...database];
+                    }
+                } else {
+                    filteredData = [];
+                }
             } else {
                 const days = parseInt(type);
                 filteredData = database.slice(-days);
@@ -1470,7 +1571,7 @@
         }
 
         function setQuickFilterUI(type) {
-            ['7', '14', 'all'].forEach(t => {
+            ['7', '14', '4w', 'all'].forEach(t => {
                 const btn = document.getElementById(`btn-quick-${t}`);
                 if (btn) btn.className = t === type
                     ? "w-full sm:w-auto text-center px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl bg-blue-600 text-white text-xs font-bold border border-blue-500 transition active:scale-95 shadow-lg"
@@ -1497,7 +1598,7 @@
             if (!filteredData || filteredData.length === 0) {
                 document.querySelectorAll('#kpiCrmValue, #kpiZaloMsgValue, #kpiCallsValue, #kpiSurveyValue, #kpiTalkTime, #kpiWaitTime, #zaloTotalFollowers, #zaloNewFollowers, #zaloUnfollow').forEach(e => e.innerText = e.id.includes('Value') && e.id !== 'kpiSurveyValue' ? "0" : "--");
                 if (trendChartInstance) { trendChartInstance.data.labels = []; trendChartInstance.update(); categoryChartInstance.data.labels = []; categoryChartInstance.update(); unitChartInstance.data.labels = []; unitChartInstance.update(); }
-                renderMatrixTable(); renderIncidentTable(); document.getElementById('downloadRawBtn').classList.add('hidden'); return;
+                renderWeekly5GroupsSection(); renderMatrixTable(); renderIncidentTable(); document.getElementById('downloadRawBtn').classList.add('hidden'); return;
             }
             
             const latest = filteredData[filteredData.length - 1];
@@ -1674,6 +1775,7 @@
             document.getElementById('zaloReplyRate').innerText = `${avgZaloReplyRate.toFixed(1)}%`;
 
             evaluateAlerts(latest); 
+            renderWeekly5GroupsSection();
             renderMatrixTable(); 
             renderIncidentTable(); 
             updateCharts();
@@ -1752,8 +1854,864 @@
             trendChartInstance = new Chart(document.getElementById('trendChart').getContext('2d'), { type: 'bar', data: { labels: [], datasets: [] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { type: 'linear', position: 'left', grid: { color: gridColor }, ticks: { color: textColor, font: {family: "'JetBrains Mono', monospace"} } }, y1: { type: 'linear', position: 'right', grid: { drawOnChartArea: false }, ticks: { color: textColor, font: {family: "'JetBrains Mono', monospace"} } }, x: { ticks: { color: textColor, font: {family: "'JetBrains Mono', monospace"} } } } }});
             categoryChartInstance = new Chart(document.getElementById('categoryChart').getContext('2d'), { type: 'doughnut', data: { labels: [], datasets: [] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: textColor, boxWidth: 12, padding: 15, font: {family: "'Plus Jakarta Sans', sans-serif"} } } } }});
             unitChartInstance = new Chart(document.getElementById('unitChart').getContext('2d'), { type: 'bar', data: { labels: [], datasets: [] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { grid: { color: gridColor }, ticks: { color: textColor, font: {family: "'JetBrains Mono', monospace"} } }, x: { ticks: { color: textColor, font: {family: "'JetBrains Mono', monospace"} } } } }});
+            const w5Canvas = document.getElementById('weekly5GroupChart');
+            if (w5Canvas) {
+                weekly5GroupChartInstance = new Chart(w5Canvas.getContext('2d'), {
+                    type: 'bar',
+                    data: { labels: [], datasets: [] },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: { position: 'bottom', labels: { color: textColor, boxWidth: 12, padding: 14, font: { family: "'Plus Jakarta Sans', sans-serif", size: 11, weight: '600' } } }
+                        },
+                        scales: {
+                            x: { stacked: true, ticks: { color: textColor, font: { family: "'JetBrains Mono', monospace", size: 11 } } },
+                            y: { stacked: true, beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor, font: { family: "'JetBrains Mono', monospace", size: 11 } } }
+                        }
+                    }
+                });
+            }
         }
         
+
+        // ============================================================
+        // HỆ THỐNG TỔNG HỢP 5 NHÓM CHÍNH THEO TUẦN (CN -> T7)
+        // + BÓC TÁCH HÓA ĐƠN - THANH TOÁN THEO CẢNG TÂN VŨ & CẢNG CHÙA VẼ
+        // ============================================================
+        const MAIN_5_GROUPS = [
+            {
+                id: 'eport',
+                stt: 1,
+                name: 'Eport-Smartgate',
+                desc: 'Thao tác sử dụng Eport/Smartgate + Duyệt lệnh Eport + Gia hạn lệnh lấy hàng',
+                color: '#eab308',
+                bgBadge: 'bg-yellow-500/15 text-yellow-600 dark:text-yellow-400 border-yellow-500/30',
+                dotStyle: 'background-color:#eab308;'
+            },
+            {
+                id: 'invoice',
+                stt: 2,
+                name: 'Hóa đơn - thanh toán',
+                desc: 'Kiểm tra tình trạng thanh toán + Huỷ/điều chỉnh và các vđ hoá đơn + Biểu phí và các chính sách thanh toán (bóc tách Tân Vũ / Chùa Vẽ)',
+                color: '#22c55e',
+                bgBadge: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
+                dotStyle: 'background-color:#22c55e;'
+            },
+            {
+                id: 'process',
+                stt: 3,
+                name: 'Quy trình, dịch vụ tại Cảng',
+                desc: 'Dịch vụ Cảng biển + Dịch vụ chăm sóc khách hàng + Quy trình và thủ tục tại Cảng + Các vấn đề về thủ tục Hải quan',
+                color: '#b45309',
+                bgBadge: 'bg-amber-700/15 text-amber-700 dark:text-amber-400 border-amber-600/30',
+                dotStyle: 'background-color:#b45309;'
+            },
+            {
+                id: 'contact',
+                stt: 4,
+                name: 'Thông tin liên hệ, Mã số thuế',
+                desc: 'Thông tin liên hệ, Mã số thuế',
+                color: '#ef4444',
+                bgBadge: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30',
+                dotStyle: 'background-color:#ef4444;'
+            },
+            {
+                id: 'other',
+                stt: 5,
+                name: 'Các yêu cầu khác',
+                desc: 'Hư hỏng hoặc mất mát hàng hóa + Thông tin khai thác và tình trạng hàng hoá + Cơ sở hạ tầng và trang thiết bị + Các trường khác phát sinh',
+                color: '#3b82f6',
+                bgBadge: 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30',
+                dotStyle: 'background-color:#3b82f6;'
+            }
+        ];
+
+        function normalizeVi(str) {
+            return String(str || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/đ/g, 'd')
+                .replace(/Đ/g, 'd')
+                .toLowerCase()
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        // Phân loại một tên vấn đề vào đúng 1 trong 5 nhóm chính
+        function classifyMainGroup(catName) {
+            const n = normalizeVi(catName);
+            if (!n) return 'other';
+
+            // 1. Hóa đơn - thanh toán
+            if (
+                n.includes('kiem tra tinh trang thanh toan') ||
+                n.includes('huy/dieu chinh') ||
+                n.includes('cac vd hoa don') ||
+                n.includes('van de hoa don') ||
+                n.includes('bieu phi') ||
+                n.includes('chinh sach thanh toan') ||
+                (n.includes('hoa don') && n.includes('thanh toan'))
+            ) {
+                return 'invoice';
+            }
+
+            // 2. Eport-Smartgate
+            if (
+                n.includes('thao tac su dung eport') ||
+                n.includes('smartgate') ||
+                n.includes('duyet lenh eport') ||
+                n.includes('gia han lenh lay hang') ||
+                n.includes('eport')
+            ) {
+                return 'eport';
+            }
+
+            // 3. Quy trình, dịch vụ tại Cảng
+            if (
+                n.includes('dich vu cang bien') ||
+                n.includes('dich vu cham soc khach hang') ||
+                n.includes('quy trinh va thu tuc tai cang') ||
+                n.includes('thu tuc hai quan') ||
+                n.includes('quy trinh, dich vu tai cang')
+            ) {
+                return 'process';
+            }
+
+            // 4. Thông tin liên hệ, Mã số thuế
+            if (
+                n.includes('thong tin lien he') ||
+                n.includes('ma so thue')
+            ) {
+                return 'contact';
+            }
+
+            // 5. Các yêu cầu khác (bao gồm Hư hỏng/mất mát, Thông tin khai thác, CSHT & trang thiết bị + tất cả các trường phát sinh khác)
+            return 'other';
+        }
+
+        function isKnownOtherCategory(catName) {
+            const n = normalizeVi(catName);
+            return (
+                n.includes('hu hong') ||
+                n.includes('mat mat hang hoa') ||
+                n.includes('thong tin khai thac') ||
+                n.includes('tinh trang hang hoa') ||
+                n.includes('co so ha tang') ||
+                n.includes('trang thiet bi')
+            );
+        }
+
+        // Phân loại cột Nhân viên cho Hóa đơn - thanh toán -> Cảng Tân Vũ / Cảng Chùa Vẽ
+        function classifyInvoicePort(staffVal) {
+            const n = normalizeVi(staffVal);
+            if (!n) return 'other';
+            const hasTV = n.includes('tan vu');
+            const hasCV = n.includes('chua ve') || n.includes('hoang dieu') || n.includes('hdcv');
+            if (hasTV && hasCV) return 'both';
+            if (hasTV) return 'tanvu';
+            if (hasCV) return 'chuave';
+            return 'other';
+        }
+
+        // Tính tuần từ Chủ Nhật (getDay() === 0) đến Thứ 7 (getDay() === 6)
+        function parseYMDLocal(ymd) {
+            const p = String(ymd || '').split('-').map(Number);
+            if (p.length !== 3 || p.some(isNaN)) return null;
+            return new Date(p[0], p[1] - 1, p[2]);
+        }
+
+        function formatDateYMD(dt) {
+            const y = dt.getFullYear();
+            const m = String(dt.getMonth() + 1).padStart(2, '0');
+            const d = String(dt.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function formatDateDM(dt) {
+            const d = String(dt.getDate()).padStart(2, '0');
+            const m = String(dt.getMonth() + 1).padStart(2, '0');
+            return `${d}/${m}`;
+        }
+
+        function getSunSatWeekRange(ymd) {
+            const dt = parseYMDLocal(ymd);
+            if (!dt) return null;
+            const dow = dt.getDay(); // 0 = Chủ Nhật, 6 = Thứ 7
+            const start = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() - dow);
+            const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+            return {
+                key: formatDateYMD(start),
+                start,
+                end,
+                startYMD: formatDateYMD(start),
+                endYMD: formatDateYMD(end),
+                shortRange: `${formatDateDM(start)} - ${formatDateDM(end)}`,
+                fullRange: `CN ${formatDateDM(start)} - T7 ${formatDateDM(end)}/${end.getFullYear()}`
+            };
+        }
+
+        // Parse ngày từ cột Ngày tiếp nhận trong Excel Bot (DD-MM-YYYY HH:mm:ss, DD/MM/YYYY, YYYY-MM-DD, hoặc serial Excel)
+        function parseExcelDateToYMD(val) {
+            if (val === null || val === undefined || val === '') return null;
+            if (typeof val === 'number' && typeof XLSX !== 'undefined' && XLSX.SSF && XLSX.SSF.parse_date_code) {
+                const parsed = XLSX.SSF.parse_date_code(val);
+                if (parsed && parsed.y && parsed.m && parsed.d) {
+                    return `${parsed.y}-${String(parsed.m).padStart(2, '0')}-${String(parsed.d).padStart(2, '0')}`;
+                }
+            }
+            if (val instanceof Date && !isNaN(val.getTime())) {
+                return formatDateYMD(val);
+            }
+            const s = String(val).trim();
+            // YYYY-MM-DD
+            let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+            if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+            // DD-MM-YYYY hoặc DD/MM/YYYY (chuẩn CRM Việt Nam: 01-10-2026 07:54:42)
+            m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+            if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+            return null;
+        }
+
+        function emptyPortBucket() {
+            return { tanvu: 0, chuave: 0, both: 0, other: 0, total: 0 };
+        }
+
+        // Bóc tách file Excel (ArrayBuffer) lấy phân bổ Tân Vũ / Chùa Vẽ của nhóm Hóa đơn - thanh toán theo cột Nhân viên
+        function parseInvoiceBreakdownFromWorkbook(arrayBuffer) {
+            const wb = XLSX.read(arrayBuffer, { type: 'array' });
+            const byDate = {};
+            const overall = emptyPortBucket();
+            let foundValidSheet = false;
+
+            for (const sheetName of wb.SheetNames) {
+                const ws = wb.Sheets[sheetName];
+                if (!ws) continue;
+                const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+                if (!rows || rows.length < 2) continue;
+
+                let headerIdx = -1;
+                let issueCol = -1;
+                let staffCol = -1;
+                let dateCol = -1;
+
+                const scanLimit = Math.min(rows.length, 20);
+                for (let r = 0; r < scanLimit; r++) {
+                    const row = rows[r];
+                    if (!Array.isArray(row)) continue;
+                    let iCol = -1, sCol = -1, dCol = -1;
+                    row.forEach((cell, cIdx) => {
+                        const n = normalizeVi(cell);
+                        if (n === 'van de phan anh' || n.includes('van de phan anh') || (iCol === -1 && n === 'van de')) {
+                            iCol = cIdx;
+                        }
+                        if (n === 'nhan vien' || n.includes('nhan vien')) {
+                            sCol = cIdx;
+                        }
+                        if (n === 'ngay tiep nhan' || n.includes('ngay tiep nhan') || (dCol === -1 && n.startsWith('ngay'))) {
+                            dCol = cIdx;
+                        }
+                    });
+                    if (iCol !== -1 && sCol !== -1) {
+                        headerIdx = r;
+                        issueCol = iCol;
+                        staffCol = sCol;
+                        dateCol = dCol;
+                        break;
+                    }
+                }
+
+                if (headerIdx === -1) continue;
+                foundValidSheet = true;
+
+                for (let r = headerIdx + 1; r < rows.length; r++) {
+                    const row = rows[r];
+                    if (!Array.isArray(row)) continue;
+                    const issueText = row[issueCol];
+                    if (!issueText || String(issueText).trim() === '') continue;
+
+                    if (classifyMainGroup(issueText) === 'invoice') {
+                        const portKey = classifyInvoicePort(row[staffCol]);
+                        overall[portKey]++;
+                        overall.total++;
+
+                        const rowYmd = dateCol !== -1 ? parseExcelDateToYMD(row[dateCol]) : null;
+                        if (rowYmd) {
+                            if (!byDate[rowYmd]) byDate[rowYmd] = emptyPortBucket();
+                            byDate[rowYmd][portKey]++;
+                            byDate[rowYmd].total++;
+                        }
+                    }
+                }
+            }
+
+            const dateKeys = Object.keys(byDate);
+            return {
+                status: foundValidSheet ? 'ok' : 'no_cols',
+                overall,
+                byDate,
+                hasMultiDates: dateKeys.length > 1
+            };
+        }
+
+        // Lấy dữ liệu bóc tách Tân Vũ / Chùa Vẽ cho 1 bản ghi ngày
+        function getInvoiceBreakdownForRecord(record) {
+            const ymd = toYMDString(record.date);
+
+            // 1. Ưu tiên file Excel nạp thủ công nếu có ngày tương ứng
+            if (manualInvoiceByDate[ymd]) {
+                return { ...manualInvoiceByDate[ymd], source: 'manual' };
+            }
+
+            // 2. Kiểm tra nếu Supabase đã lưu sẵn bóc tách trong units_data.invoice (dự phòng nâng cấp Bot)
+            const pre = record.units?.invoice || record.units?.hoa_don;
+            if (pre && (pre.tanvu !== undefined || pre.chuave !== undefined)) {
+                const tv = Number(pre.tanvu || 0);
+                const cv = Number(pre.chuave || 0);
+                const bt = Number(pre.both || 0);
+                const ot = Number(pre.other || 0);
+                return { tanvu: tv, chuave: cv, both: bt, other: ot, total: tv + cv + bt + ot, source: 'db' };
+            }
+
+            // 3. Lấy từ cache file Excel Bot trên Supabase Storage (bucketPath)
+            if (record.bucketPath && invoiceExcelCache[record.bucketPath]) {
+                const cached = invoiceExcelCache[record.bucketPath];
+                if (cached.status === 'ok') {
+                    if (cached.hasMultiDates && cached.byDate[ymd]) {
+                        return { ...cached.byDate[ymd], source: 'bucket' };
+                    }
+                    if (!cached.hasMultiDates) {
+                        return { ...cached.overall, source: 'bucket' };
+                    }
+                    // Nếu file nhiều ngày nhưng không có dòng Hóa đơn trong ngày này -> trả 0 đã xác thực
+                    return { ...emptyPortBucket(), source: 'bucket' };
+                }
+            }
+
+            return null;
+        }
+
+        // Tải và bóc tách tự động các file Excel Bot trên Supabase Storage cho danh sách ngày đang hiển thị
+        async function fetchMissingBucketExcels(records) {
+            const paths = [];
+            const seen = new Set();
+            records.forEach(r => {
+                const ymd = toYMDString(r.date);
+                if (manualInvoiceByDate[ymd]) return;
+                if (r.units?.invoice || r.units?.hoa_don) return;
+                if (!r.bucketPath) return;
+                if (invoiceExcelCache[r.bucketPath] || invoiceFetchInFlight[r.bucketPath] || seen.has(r.bucketPath)) return;
+                seen.add(r.bucketPath);
+                paths.push(r.bucketPath);
+            });
+
+            if (paths.length === 0) return;
+
+            let done = 0;
+            const total = paths.length;
+            updateWeeklyExcelStatusUI(records, `Đang bóc tách file Excel Bot (cột Nhân viên) từ Supabase: 0/${total}...`, true);
+
+            const concurrency = 4;
+            let cursor = 0;
+
+            async function worker() {
+                while (cursor < paths.length) {
+                    const path = paths[cursor++];
+                    const url = `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/${path}`;
+                    const p = (async () => {
+                        try {
+                            const res = await fetch(url);
+                            if (!res.ok) {
+                                invoiceExcelCache[path] = { status: 'error', overall: emptyPortBucket(), byDate: {}, hasMultiDates: false };
+                            } else {
+                                const buf = await res.arrayBuffer();
+                                invoiceExcelCache[path] = parseInvoiceBreakdownFromWorkbook(buf);
+                            }
+                        } catch (err) {
+                            console.warn('Không thể tải/đọc file Excel Bot:', path, err);
+                            invoiceExcelCache[path] = { status: 'error', overall: emptyPortBucket(), byDate: {}, hasMultiDates: false };
+                        } finally {
+                            delete invoiceFetchInFlight[path];
+                            done++;
+                            updateWeeklyExcelStatusUI(records, `Đang bóc tách file Excel Bot (cột Nhân viên): ${done}/${total}...`, done < total);
+                        }
+                    })();
+                    invoiceFetchInFlight[path] = p;
+                    await p;
+                }
+            }
+
+            await Promise.all(Array.from({ length: Math.min(concurrency, paths.length) }, () => worker()));
+            renderWeekly5GroupsSection(true);
+        }
+
+        // Xử lý nạp file Excel Bot thủ công từ máy người dùng
+        async function handleManualBotExcelUpload(event) {
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
+
+            let parsedRowsCount = 0;
+            let affectedDates = new Set();
+
+            for (const file of files) {
+                try {
+                    const buf = await file.arrayBuffer();
+                    const result = parseInvoiceBreakdownFromWorkbook(buf);
+                    if (result.status === 'ok') {
+                        const dateKeys = Object.keys(result.byDate);
+                        if (dateKeys.length > 0) {
+                            dateKeys.forEach(ymd => {
+                                manualInvoiceByDate[ymd] = { ...result.byDate[ymd] };
+                                affectedDates.add(ymd);
+                                parsedRowsCount += result.byDate[ymd].total;
+                            });
+                        } else if (filteredData.length === 1) {
+                            const onlyYmd = toYMDString(filteredData[0].date);
+                            manualInvoiceByDate[onlyYmd] = { ...result.overall };
+                            affectedDates.add(onlyYmd);
+                            parsedRowsCount += result.overall.total;
+                        }
+                    }
+                } catch (e) {
+                    console.error('Lỗi đọc file Excel thủ công:', file.name, e);
+                }
+            }
+
+            event.target.value = '';
+            renderWeekly5GroupsSection(true);
+            alert(`✅ Đã đọc xong ${files.length} file Excel Bot!
+• Số ngày có bóc tách Hóa đơn - thanh toán: ${affectedDates.size} ngày
+• Tổng dòng Hóa đơn - thanh toán đã phân loại Tân Vũ / Chùa Vẽ: ${parsedRowsCount}`);
+        }
+
+        function setWeeklyViewMode(mode) {
+            weeklyViewMode = mode;
+            ['4w', 'filtered'].forEach(m => {
+                const btn = document.getElementById(`btn-weekly-mode-${m}`);
+                if (btn) {
+                    btn.className = m === mode
+                        ? "px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold transition active:scale-95 shadow"
+                        : "px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-xs font-bold transition active:scale-95";
+                }
+            });
+            renderWeekly5GroupsSection();
+        }
+
+        function setWeeklyChartType(type) {
+            weeklyChartType = type;
+            ['stacked', 'grouped', 'line'].forEach(t => {
+                const btn = document.getElementById(`btn-wchart-${t}`);
+                if (btn) {
+                    btn.className = t === type
+                        ? "px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold transition active:scale-95 shadow"
+                        : "px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-xs font-bold transition active:scale-95";
+                }
+            });
+            renderWeekly5GroupsSection(true);
+        }
+
+        function updateWeeklyExcelStatusUI(records, customText = null, isLoading = false) {
+            const dot = document.getElementById('weeklyExcelDot');
+            const statusEl = document.getElementById('weeklyExcelStatus');
+            if (!dot || !statusEl) return;
+
+            if (customText) {
+                dot.className = isLoading
+                    ? 'inline-block w-2 h-2 rounded-full bg-amber-500 animate-pulse flex-shrink-0'
+                    : 'inline-block w-2 h-2 rounded-full bg-emerald-500 flex-shrink-0';
+                statusEl.innerText = customText;
+                return;
+            }
+
+            if (!records || records.length === 0) {
+                dot.className = 'inline-block w-2 h-2 rounded-full bg-slate-500 flex-shrink-0';
+                statusEl.innerText = 'Chưa có dữ liệu trong khoảng tuần đang chọn.';
+                return;
+            }
+
+            let parsedDays = 0;
+            let bucketDays = 0;
+            records.forEach(r => {
+                if (r.bucketPath) bucketDays++;
+                if (getInvoiceBreakdownForRecord(r)) parsedDays++;
+            });
+
+            if (parsedDays === records.length) {
+                dot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-500 flex-shrink-0 shadow-[0_0_6px_#10b981]';
+                statusEl.innerText = `Đã bóc tách đầy đủ Cảng Tân Vũ / Cảng Chùa Vẽ cho ${parsedDays}/${records.length} ngày từ cột Nhân viên.`;
+            } else if (parsedDays > 0) {
+                dot.className = 'inline-block w-2 h-2 rounded-full bg-cyan-500 flex-shrink-0';
+                statusEl.innerText = `Đã bóc tách Tân Vũ / Chùa Vẽ cho ${parsedDays}/${records.length} ngày (còn ${records.length - parsedDays} ngày chưa có file Excel Bot hoặc lỗi tải — có thể bấm "Nạp Excel Bot").`;
+            } else {
+                dot.className = 'inline-block w-2 h-2 rounded-full bg-amber-500 flex-shrink-0';
+                statusEl.innerText = bucketDays > 0
+                    ? `Phát hiện ${bucketDays} ngày có file Excel Bot — đang chờ đồng bộ hoặc bấm "Nạp Excel Bot" nếu file bị chặn CORS.`
+                    : `Các ngày đang chọn chưa gắn file Excel gốc trên Supabase — bấm "Nạp Excel Bot" để bóc tách Tân Vũ / Chùa Vẽ theo cột Nhân viên.`;
+            }
+        }
+
+        // Xây dựng dữ liệu tổng hợp theo tuần (Chủ Nhật -> Thứ 7) cho 5 nhóm chính
+        function buildWeekly5GroupData() {
+            let sourceRecords = [];
+            let weekBuckets = [];
+
+            if (weeklyViewMode === '4w') {
+                if (!database || database.length === 0) return { weeks: [], records: [], extraCats: [] };
+                const latestYMD = toYMDString(database[database.length - 1].date);
+                const latestWeek = getSunSatWeekRange(latestYMD);
+                if (!latestWeek) return { weeks: [], records: [], extraCats: [] };
+
+                // Tạo 4 tuần CN -> T7 liên tiếp kết thúc tại tuần mới nhất
+                for (let offset = 3; offset >= 0; offset--) {
+                    const sun = new Date(latestWeek.start.getFullYear(), latestWeek.start.getMonth(), latestWeek.start.getDate() - offset * 7);
+                    const sat = new Date(sun.getFullYear(), sun.getMonth(), sun.getDate() + 6);
+                    weekBuckets.push({
+                        key: formatDateYMD(sun),
+                        start: sun,
+                        end: sat,
+                        startYMD: formatDateYMD(sun),
+                        endYMD: formatDateYMD(sat),
+                        shortRange: `${formatDateDM(sun)} - ${formatDateDM(sat)}`,
+                        fullRange: `CN ${formatDateDM(sun)} - T7 ${formatDateDM(sat)}/${sat.getFullYear()}`,
+                        label: `Tuần ${4 - offset}`,
+                        records: [],
+                        groups: { eport: 0, invoice: 0, process: 0, contact: 0, other: 0 },
+                        invoicePorts: { tanvu: 0, chuave: 0, both: 0, other: 0, unparsed: 0, parsedDays: 0 },
+                        total: 0
+                    });
+                }
+
+                const minYMD = weekBuckets[0].startYMD;
+                const maxYMD = weekBuckets[weekBuckets.length - 1].endYMD;
+                sourceRecords = database.filter(r => {
+                    const ymd = toYMDString(r.date);
+                    return ymd >= minYMD && ymd <= maxYMD;
+                });
+            } else {
+                sourceRecords = [...(filteredData || [])];
+                if (sourceRecords.length === 0) return { weeks: [], records: [], extraCats: [] };
+
+                const weekMap = new Map();
+                sourceRecords.forEach(r => {
+                    const ymd = toYMDString(r.date);
+                    const wk = getSunSatWeekRange(ymd);
+                    if (!wk) return;
+                    if (!weekMap.has(wk.key)) {
+                        weekMap.set(wk.key, {
+                            ...wk,
+                            label: '',
+                            records: [],
+                            groups: { eport: 0, invoice: 0, process: 0, contact: 0, other: 0 },
+                            invoicePorts: { tanvu: 0, chuave: 0, both: 0, other: 0, unparsed: 0, parsedDays: 0 },
+                            total: 0
+                        });
+                    }
+                });
+                weekBuckets = Array.from(weekMap.values()).sort((a, b) => a.key.localeCompare(b.key));
+                weekBuckets.forEach((w, idx) => { w.label = `Tuần ${idx + 1}`; });
+            }
+
+            const weekByKey = {};
+            weekBuckets.forEach(w => { weekByKey[w.key] = w; });
+
+            const extraOtherCats = new Set();
+
+            sourceRecords.forEach(rec => {
+                const ymd = toYMDString(rec.date);
+                const wkInfo = getSunSatWeekRange(ymd);
+                if (!wkInfo || !weekByKey[wkInfo.key]) return;
+                const wk = weekByKey[wkInfo.key];
+                wk.records.push(rec);
+
+                let dayInvoiceTotal = 0;
+                if (rec.categories) {
+                    for (const [catName, rawVal] of Object.entries(rec.categories)) {
+                        const val = Number(rawVal || 0);
+                        if (val <= 0) continue;
+                        const gId = classifyMainGroup(catName);
+                        wk.groups[gId] += val;
+                        wk.total += val;
+                        if (gId === 'invoice') dayInvoiceTotal += val;
+                        if (gId === 'other' && !isKnownOtherCategory(catName)) {
+                            extraOtherCats.add(catName);
+                        }
+                    }
+                }
+
+                // Bóc tách Hóa đơn - thanh toán theo Tân Vũ / Chùa Vẽ
+                const portData = getInvoiceBreakdownForRecord(rec);
+                if (portData) {
+                    wk.invoicePorts.parsedDays++;
+                    wk.invoicePorts.tanvu += portData.tanvu;
+                    wk.invoicePorts.chuave += portData.chuave;
+                    wk.invoicePorts.both += portData.both;
+                    wk.invoicePorts.other += portData.other;
+                    // Nếu tổng trong categories_data chênh lệch nhẹ so với Excel (ví dụ bị lọc trạng thái), giữ phần chênh dương vào mục unparsed/khác để khớp tổng
+                    const parsedSum = portData.tanvu + portData.chuave + portData.both + portData.other;
+                    if (dayInvoiceTotal > parsedSum) {
+                        wk.invoicePorts.other += (dayInvoiceTotal - parsedSum);
+                    }
+                } else {
+                    wk.invoicePorts.unparsed += dayInvoiceTotal;
+                }
+            });
+
+            return { weeks: weekBuckets, records: sourceRecords, extraCats: Array.from(extraOtherCats) };
+        }
+
+        function formatWoWBadge(curr, prev) {
+            if (prev === null || prev === undefined) return '<span class="text-slate-500 text-[10px]">--</span>';
+            const diff = curr - prev;
+            if (prev === 0) {
+                if (curr === 0) return '<span class="text-slate-400 text-[10px] font-bold">0%</span>';
+                return `<span class="text-emerald-500 text-[10px] font-bold">▲ +${curr}</span>`;
+            }
+            const pct = ((diff / prev) * 100).toFixed(1);
+            if (diff > 0) return `<span class="text-rose-500 text-[10px] font-bold">▲ +${diff} (+${pct}%)</span>`;
+            if (diff < 0) return `<span class="text-emerald-500 text-[10px] font-bold">▼ ${diff} (${pct}%)</span>`;
+            return '<span class="text-slate-400 text-[10px] font-bold">0 (0%)</span>';
+        }
+
+        function renderWeekly5GroupsSection(skipFetch = false) {
+            const summary = buildWeekly5GroupData();
+            lastWeeklySummary = summary;
+            const { weeks, records, extraCats } = summary;
+
+            // Cập nhật badge phạm vi tuần
+            const badge = document.getElementById('weeklyRangeBadge');
+            if (badge) {
+                if (weeks.length > 0) {
+                    badge.innerText = weeklyViewMode === '4w'
+                        ? `4 Tuần Gần Nhất (${weeks[0].shortRange.split(' - ')[0]} → ${weeks[weeks.length - 1].shortRange.split(' - ')[1]})`
+                        : `${weeks.length} Tuần Theo Bộ Lọc (${weeks[0].shortRange.split(' - ')[0]} → ${weeks[weeks.length - 1].shortRange.split(' - ')[1]})`;
+                } else {
+                    badge.innerText = 'Không có dữ liệu';
+                }
+            }
+
+            // Hiển thị các trường phát sinh tự động gộp vào "Các yêu cầu khác"
+            const extraHint = document.getElementById('weeklyExtraCatsHint');
+            if (extraHint) {
+                extraHint.innerText = extraCats.length > 0
+                    ? `Trường phát sinh gộp vào "Các yêu cầu khác": ${extraCats.join(', ')}`
+                    : '';
+            }
+
+            updateWeeklyExcelStatusUI(records);
+
+            // Tự động tải file Excel từ Supabase Storage nếu chưa bóc tách
+            if (!skipFetch && records.length > 0) {
+                fetchMissingBucketExcels(records);
+            }
+
+            // Tính tổng toàn giai đoạn
+            const grandByGroup = { eport: 0, invoice: 0, process: 0, contact: 0, other: 0 };
+            const grandInvoicePorts = { tanvu: 0, chuave: 0, both: 0, other: 0, unparsed: 0 };
+            let grandTotal = 0;
+
+            weeks.forEach(w => {
+                MAIN_5_GROUPS.forEach(g => { grandByGroup[g.id] += w.groups[g.id]; });
+                grandInvoicePorts.tanvu += w.invoicePorts.tanvu;
+                grandInvoicePorts.chuave += w.invoicePorts.chuave;
+                grandInvoicePorts.both += w.invoicePorts.both;
+                grandInvoicePorts.other += w.invoicePorts.other;
+                grandInvoicePorts.unparsed += w.invoicePorts.unparsed;
+                grandTotal += w.total;
+            });
+
+            // 1. Render 5 Thẻ Tóm Tắt Nhóm Chính
+            const cardsEl = document.getElementById('weekly5GroupCards');
+            if (cardsEl) {
+                const lastW = weeks.length >= 1 ? weeks[weeks.length - 1] : null;
+                const prevW = weeks.length >= 2 ? weeks[weeks.length - 2] : null;
+                let cardsHtml = '';
+
+                MAIN_5_GROUPS.forEach(g => {
+                    const totalVal = grandByGroup[g.id];
+                    const pct = grandTotal > 0 ? ((totalVal / grandTotal) * 100).toFixed(1) : '0.0';
+                    const wowHtml = lastW && prevW ? formatWoWBadge(lastW.groups[g.id], prevW.groups[g.id]) : '<span class="text-[10px] text-slate-500">--</span>';
+
+                    let subBreakdownHtml = '';
+                    if (g.id === 'invoice') {
+                        const hasAnyPort = (grandInvoicePorts.tanvu + grandInvoicePorts.chuave + grandInvoicePorts.both) > 0;
+                        subBreakdownHtml = hasAnyPort
+                            ? `<div class="mt-2 pt-2 border-t border-slate-800/70 flex flex-wrap gap-1.5 text-[10px] font-num">
+                                   <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-bold">Tân Vũ: ${grandInvoicePorts.tanvu.toLocaleString('vi-VN')}</span>
+                                   <span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-500 font-bold">Chùa Vẽ: ${grandInvoicePorts.chuave.toLocaleString('vi-VN')}</span>
+                                   ${grandInvoicePorts.both > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-500 font-bold">2 Cảng: ${grandInvoicePorts.both}</span>` : ''}
+                               </div>`
+                            : `<div class="mt-2 pt-2 border-t border-slate-800/70 text-[10px] text-slate-400 italic">Đang chờ dữ liệu cột Nhân viên...</div>`;
+                    }
+
+                    cardsHtml += `
+                        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 flex flex-col justify-between shadow-sm hover:border-slate-600 transition">
+                            <div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-bold text-slate-200 flex items-center gap-1.5 leading-snug">
+                                        <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="${g.dotStyle}"></span>
+                                        ${g.name}
+                                    </span>
+                                    <span class="text-[10px] font-num font-bold px-1.5 py-0.5 rounded border ${g.bgBadge}">${pct}%</span>
+                                </div>
+                                <div class="text-2xl font-extrabold font-num text-white mt-2">${totalVal.toLocaleString('vi-VN')}</div>
+                            </div>
+                            <div class="mt-2 flex items-center justify-between text-[10px] text-slate-400">
+                                <span>Tuần cuối vs trước:</span>
+                                ${wowHtml}
+                            </div>
+                            ${subBreakdownHtml}
+                        </div>
+                    `;
+                });
+                cardsEl.innerHTML = cardsHtml;
+            }
+
+            // 2. Render Biểu Đồ 5 Nhóm Theo Tuần
+            if (weekly5GroupChartInstance) {
+                const labels = weeks.map(w => `${w.label} (${w.shortRange})`);
+                const isLine = weeklyChartType === 'line';
+                const isStacked = weeklyChartType === 'stacked';
+
+                weekly5GroupChartInstance.config.type = isLine ? 'line' : 'bar';
+                weekly5GroupChartInstance.options.scales.x.stacked = isStacked;
+                weekly5GroupChartInstance.options.scales.y.stacked = isStacked;
+
+                weekly5GroupChartInstance.data.labels = labels;
+                weekly5GroupChartInstance.data.datasets = MAIN_5_GROUPS.map(g => ({
+                    label: g.name,
+                    data: weeks.map(w => w.groups[g.id]),
+                    backgroundColor: isLine ? g.color + '33' : g.color,
+                    borderColor: g.color,
+                    borderWidth: isLine ? 2.5 : 0,
+                    tension: 0.3,
+                    fill: false,
+                    borderRadius: isLine ? 0 : 4
+                }));
+                weekly5GroupChartInstance.update();
+            }
+
+            // 3. Render Bảng Ma Trận 5 Nhóm Chính Theo Tuần (CN -> T7)
+            const hEl = document.getElementById('weekly5TableHeader');
+            const bEl = document.getElementById('weekly5TableBody');
+            if (!hEl || !bEl) return;
+
+            let headerHtml = `
+                <th class="p-3.5 font-bold text-center w-12 bg-slate-100 dark:bg-slate-900 uppercase">STT</th>
+                <th class="p-3.5 font-bold min-w-[230px] sticky left-0 z-20 bg-slate-100 dark:bg-slate-900 shadow-[4px_0_8px_-2px_rgba(0,0,0,0.1)] dark:shadow-[4px_0_8px_-2px_rgba(0,0,0,0.5)] uppercase">VẤN ĐỀ (5 NHÓM CHÍNH)</th>
+                <th class="p-3.5 font-bold min-w-[260px] bg-slate-100 dark:bg-slate-900 uppercase">NỘI DUNG YÊU CẦU / HẠNG MỤC GỘP</th>
+                <th class="p-3.5 font-bold text-center text-emerald-600 dark:text-emerald-500 min-w-[85px] border-l border-slate-300 dark:border-slate-700/50 bg-emerald-50 dark:bg-emerald-900/20">TỔNG</th>
+                <th class="p-3.5 font-bold text-center text-amber-600 dark:text-amber-500 min-w-[85px] border-r border-slate-300 dark:border-slate-700/50 bg-amber-50 dark:bg-amber-900/20">TỶ TRỌNG</th>
+            `;
+            weeks.forEach(w => {
+                headerHtml += `
+                    <th class="p-3 font-bold text-center min-w-[135px] bg-slate-100 dark:bg-slate-900/95">
+                        <div class="text-slate-800 dark:text-slate-200">${w.label}</div>
+                        <div class="text-[10px] font-medium text-slate-500 mt-0.5">${w.shortRange}</div>
+                        <div class="text-[9px] text-blue-500 font-semibold">${w.records.length}/7 ngày</div>
+                    </th>
+                `;
+            });
+            headerHtml += `<th class="p-3.5 font-bold text-center min-w-[125px] bg-slate-100 dark:bg-slate-900/95 uppercase">SO TUẦN TRƯỚC</th>`;
+            hEl.innerHTML = headerHtml;
+
+            if (weeks.length === 0) {
+                bEl.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400 font-sans">Chưa có dữ liệu để tổng hợp theo tuần.</td></tr>`;
+                return;
+            }
+
+            let bodyHtml = '';
+            const lastW = weeks[weeks.length - 1];
+            const prevW = weeks.length >= 2 ? weeks[weeks.length - 2] : null;
+
+            MAIN_5_GROUPS.forEach(g => {
+                const rowSum = grandByGroup[g.id];
+                const rowPct = grandTotal > 0 ? ((rowSum / grandTotal) * 100).toFixed(1) : '0.0';
+                let weekCellsHtml = '';
+                weeks.forEach(w => {
+                    weekCellsHtml += `<td class="p-3.5 text-center font-bold text-slate-800 dark:text-slate-200">${w.groups[g.id].toLocaleString('vi-VN')}</td>`;
+                });
+                const wowCell = prevW ? formatWoWBadge(lastW.groups[g.id], prevW.groups[g.id]) : '<span class="text-slate-500">--</span>';
+
+                bodyHtml += `
+                    <tr class="group transition border-b border-slate-200 dark:border-slate-700/40 hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                        <td class="p-3.5 text-center font-bold text-slate-500">${g.stt}</td>
+                        <td class="p-3.5 font-bold font-sans text-slate-900 dark:text-white sticky left-0 z-10 bg-white dark:bg-[#0a0f1d] group-hover:bg-slate-50 dark:group-hover:bg-[#111827] shadow-[4px_0_8px_-2px_rgba(0,0,0,0.1)] dark:shadow-[4px_0_8px_-2px_rgba(0,0,0,0.5)] transition-colors">
+                            <span class="inline-flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-sm flex-shrink-0" style="${g.dotStyle}"></span>
+                                ${g.name}
+                            </span>
+                        </td>
+                        <td class="p-3.5 font-sans text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">${g.desc}</td>
+                        <td class="p-3.5 text-center font-extrabold text-emerald-600 dark:text-emerald-400 border-l border-slate-300 dark:border-slate-700/50 text-[13px] bg-emerald-50 dark:bg-emerald-900/20">${rowSum.toLocaleString('vi-VN')}</td>
+                        <td class="p-3.5 text-center font-bold text-amber-600 dark:text-amber-500 border-r border-slate-300 dark:border-slate-700/50 bg-amber-50 dark:bg-amber-900/20">${rowPct}%</td>
+                        ${weekCellsHtml}
+                        <td class="p-3.5 text-center">${wowCell}</td>
+                    </tr>
+                `;
+
+                // Nếu là nhóm Hóa đơn - thanh toán -> Chèn các dòng bóc tách Cảng Tân Vũ & Cảng Chùa Vẽ
+                if (g.id === 'invoice') {
+                    const subRows = [
+                        { key: 'tanvu', label: '↳ CN Cảng Tân Vũ', desc: 'Lọc cột Nhân viên chứa "Tân Vũ" trong nhóm Hóa đơn - thanh toán', badgeClass: 'text-emerald-600 dark:text-emerald-400' },
+                        { key: 'chuave', label: '↳ CN Cảng Chùa Vẽ', desc: 'Lọc cột Nhân viên chứa "Chùa Vẽ / Hoàng Diệu" trong nhóm Hóa đơn - thanh toán', badgeClass: 'text-cyan-600 dark:text-cyan-400' }
+                    ];
+                    if (grandInvoicePorts.both > 0) {
+                        subRows.push({ key: 'both', label: '↳ Chung (Tân Vũ & Chùa Vẽ)', desc: 'Dòng có cột Nhân viên ghi đồng thời cả 2 cảng (VD: CN Cảng Chùa Vẽ, CN Cảng Tân Vũ)', badgeClass: 'text-amber-600 dark:text-amber-400' });
+                    }
+                    if (grandInvoicePorts.other > 0) {
+                        subRows.push({ key: 'other', label: '↳ Khác / Chưa rõ đơn vị', desc: 'Dòng không chứa tên Tân Vũ / Chùa Vẽ hoặc chênh lệch giữa báo cáo tổng và file chi tiết', badgeClass: 'text-slate-500 dark:text-slate-400' });
+                    }
+                    if (grandInvoicePorts.unparsed > 0) {
+                        subRows.push({ key: 'unparsed', label: '↳ Chưa có file Excel Bot bóc tách', desc: 'Các ngày chưa có file Excel gốc trên Supabase Storage (có thể bấm "Nạp Excel Bot")', badgeClass: 'text-slate-400 italic' });
+                    }
+
+                    subRows.forEach(sr => {
+                        const subTotal = grandInvoicePorts[sr.key];
+                        const subPct = rowSum > 0 ? ((subTotal / rowSum) * 100).toFixed(1) : '0.0';
+                        let subWeekCells = '';
+                        weeks.forEach(w => {
+                            subWeekCells += `<td class="p-2.5 text-center font-semibold ${sr.badgeClass}">${w.invoicePorts[sr.key].toLocaleString('vi-VN')}</td>`;
+                        });
+                        const subWow = prevW ? formatWoWBadge(lastW.invoicePorts[sr.key], prevW.invoicePorts[sr.key]) : '<span class="text-slate-500">--</span>';
+
+                        bodyHtml += `
+                            <tr class="group transition bg-slate-50/70 dark:bg-slate-900/40 border-b border-slate-200/70 dark:border-slate-800/60 hover:bg-slate-100/80 dark:hover:bg-slate-800/50 text-[11px]">
+                                <td class="p-2.5 text-center text-slate-400">•</td>
+                                <td class="p-2.5 pl-8 font-semibold font-sans ${sr.badgeClass} sticky left-0 z-10 bg-slate-50 dark:bg-[#0b1222] group-hover:bg-slate-100 dark:group-hover:bg-[#131c31] shadow-[4px_0_8px_-2px_rgba(0,0,0,0.08)] dark:shadow-[4px_0_8px_-2px_rgba(0,0,0,0.5)] transition-colors">${sr.label}</td>
+                                <td class="p-2.5 font-sans text-[10px] text-slate-500">${sr.desc}</td>
+                                <td class="p-2.5 text-center font-bold ${sr.badgeClass} border-l border-slate-300 dark:border-slate-700/50 bg-emerald-50/50 dark:bg-emerald-900/10">${subTotal.toLocaleString('vi-VN')}</td>
+                                <td class="p-2.5 text-center font-semibold text-slate-500 border-r border-slate-300 dark:border-slate-700/50 bg-amber-50/50 dark:bg-amber-900/10">${subPct}%</td>
+                                ${subWeekCells}
+                                <td class="p-2.5 text-center">${subWow}</td>
+                            </tr>
+                        `;
+                    });
+                }
+            });
+
+            // Dòng TỔNG TIẾP NHẬN
+            let totalWeekCells = '';
+            weeks.forEach(w => {
+                totalWeekCells += `<td class="p-3.5 text-center text-slate-900 dark:text-white text-[14px] bg-slate-200 dark:bg-slate-800/90">${w.total.toLocaleString('vi-VN')}</td>`;
+            });
+            const totalWow = prevW ? formatWoWBadge(lastW.total, prevW.total) : '<span class="text-slate-500">--</span>';
+
+            bodyHtml += `
+                <tr class="border-t-2 border-slate-400 dark:border-slate-600 font-bold uppercase tracking-wide">
+                    <td class="p-3.5 text-center bg-slate-200 dark:bg-slate-800">∑</td>
+                    <td class="p-3.5 text-slate-900 dark:text-white sticky left-0 z-10 bg-slate-200 dark:bg-slate-800 shadow-[4px_0_8px_-2px_rgba(0,0,0,0.1)] dark:shadow-[4px_0_8px_-2px_rgba(0,0,0,0.5)]">TỔNG TIẾP NHẬN</td>
+                    <td class="p-3.5 font-sans text-[10px] normal-case text-slate-600 dark:text-slate-400 bg-slate-200 dark:bg-slate-800/90">Tổng cộng 5 nhóm vấn đề chính</td>
+                    <td class="p-3.5 text-center text-emerald-700 dark:text-emerald-400 border-l border-slate-400 dark:border-slate-700/50 text-[15px] bg-emerald-100 dark:bg-emerald-900/40">${grandTotal.toLocaleString('vi-VN')}</td>
+                    <td class="p-3.5 text-center text-amber-700 dark:text-amber-400 border-r border-slate-400 dark:border-slate-700/50 text-[14px] bg-amber-100 dark:bg-amber-900/40">100%</td>
+                    ${totalWeekCells}
+                    <td class="p-3.5 text-center bg-slate-200 dark:bg-slate-800/90">${totalWow}</td>
+                </tr>
+            `;
+
+            bEl.innerHTML = bodyHtml;
+        }
+
         function setChartType(type) { currentChartType = type; updateCharts(); }
         function setUnitChartType(type) { currentUnitChartType = type; updateCharts(); }
         
@@ -1877,6 +2835,50 @@
                 const worksheet = XLSX.utils.json_to_sheet(flatData);
                 const workbook = XLSX.utils.book_new();
                 XLSX.utils.book_append_sheet(workbook, worksheet, "Lich_Su_Bao_Cao");
+
+                // Bổ sung Sheet Tổng hợp 5 nhóm chính theo tuần (CN -> T7) & bóc tách Tân Vũ / Chùa Vẽ
+                const wSummary = lastWeeklySummary || buildWeekly5GroupData();
+                if (wSummary && wSummary.weeks && wSummary.weeks.length > 0) {
+                    const wRows = [];
+                    const weeks = wSummary.weeks;
+                    MAIN_5_GROUPS.forEach(g => {
+                        const obj = { "STT": g.stt, "Vấn Đề (5 Nhóm Chính)": g.name, "Hạng Mục Gộp": g.desc };
+                        let rowSum = 0;
+                        weeks.forEach(w => {
+                            const colName = `${w.label} (${w.shortRange})`;
+                            obj[colName] = w.groups[g.id];
+                            rowSum += w.groups[g.id];
+                        });
+                        obj["TỔNG"] = rowSum;
+                        wRows.push(obj);
+
+                        if (g.id === 'invoice') {
+                            [
+                                { k: 'tanvu', n: '  ↳ CN Cảng Tân Vũ' },
+                                { k: 'chuave', n: '  ↳ CN Cảng Chùa Vẽ' },
+                                { k: 'both', n: '  ↳ Chung (Tân Vũ & Chùa Vẽ)' },
+                                { k: 'other', n: '  ↳ Khác / Chưa rõ đơn vị' },
+                                { k: 'unparsed', n: '  ↳ Chưa có file Excel bóc tách' }
+                            ].forEach(sr => {
+                                const subSum = weeks.reduce((a, w) => a + w.invoicePorts[sr.k], 0);
+                                if (sr.k === 'tanvu' || sr.k === 'chuave' || subSum > 0) {
+                                    const sObj = { "STT": "", "Vấn Đề (5 Nhóm Chính)": sr.n, "Hạng Mục Gộp": "Bóc tách từ cột Nhân viên" };
+                                    weeks.forEach(w => { sObj[`${w.label} (${w.shortRange})`] = w.invoicePorts[sr.k]; });
+                                    sObj["TỔNG"] = subSum;
+                                    wRows.push(sObj);
+                                }
+                            });
+                        }
+                    });
+                    const totalObj = { "STT": "", "Vấn Đề (5 Nhóm Chính)": "TỔNG TIẾP NHẬN", "Hạng Mục Gộp": "" };
+                    let gt = 0;
+                    weeks.forEach(w => { totalObj[`${w.label} (${w.shortRange})`] = w.total; gt += w.total; });
+                    totalObj["TỔNG"] = gt;
+                    wRows.push(totalObj);
+
+                    const wsWeekly = XLSX.utils.json_to_sheet(wRows);
+                    XLSX.utils.book_append_sheet(workbook, wsWeekly, "Tong_Hop_5_Nhom_Tuan");
+                }
                 
                 const dateStr = new Date().toISOString().slice(0,10).replace(/-/g, '');
                 XLSX.writeFile(workbook, `Bao_Cao_CSKH_Cang_HP_${dateStr}.xlsx`);
