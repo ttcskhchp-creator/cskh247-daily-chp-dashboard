@@ -294,29 +294,40 @@
             position: relative;
             overflow: hidden;
             border-radius: var(--radius-md);
-            background: linear-gradient(150deg, var(--surface-solid) 0%, var(--surface-2) 100%);
-            border: 1px solid var(--border);
-            border-top: 3px solid var(--g-color, var(--ac-500));
+            background: linear-gradient(150deg, var(--surface-solid) 0%, var(--surface-2) 100%) !important;
+            border: 1px solid var(--border) !important;
+            border-top: 3px solid var(--g-color, var(--ac-500)) !important;
+            color: var(--text) !important;
             box-shadow: var(--shadow);
             transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
         }
+        html:not(.dark) .weekly-group-card {
+            background: linear-gradient(150deg, #ffffff 0%, #f3f6fb 100%) !important;
+            border-color: var(--border) !important;
+            border-top-color: var(--g-color, var(--ac-500)) !important;
+        }
         html.dark .weekly-group-card {
-            background: linear-gradient(150deg, rgba(18,28,50,.92) 0%, rgba(10,16,31,.96) 100%);
+            background: linear-gradient(150deg, rgba(18,28,50,.92) 0%, rgba(10,16,31,.96) 100%) !important;
         }
         .weekly-group-card:hover {
             transform: translateY(-2px);
-            border-color: rgba(var(--ac-rgb), .45);
-            border-top-color: var(--g-color, var(--ac-500));
+            border-color: rgba(var(--ac-rgb), .45) !important;
+            border-top-color: var(--g-color, var(--ac-500)) !important;
         }
         .weekly-chart-box {
             border-radius: var(--radius-md);
-            background: var(--surface-2);
-            border: 1px solid var(--border);
+            background: var(--surface-solid) !important;
+            border: 1px solid var(--border) !important;
             padding: 1rem;
-            box-shadow: inset 0 1px 2px rgba(0,0,0,.04);
+            box-shadow: inset 0 1px 2px rgba(30,64,110,.05);
+        }
+        html:not(.dark) .weekly-chart-box {
+            background: #ffffff !important;
+            border-color: var(--border) !important;
         }
         html.dark .weekly-chart-box {
-            background: rgba(6,10,20,.55);
+            background: rgba(6,10,20,.55) !important;
+            border-color: var(--border) !important;
         }
         html:not(.dark) .bg-slate-800, html:not(.dark) .bg-slate-800\/95, html:not(.dark) .bg-slate-800\/80, html:not(.dark) .bg-slate-800\/50 { background-color:#e7eef7 !important; color:#1e293b !important; border-color: var(--border) !important; }
         html:not(.dark) .bg-slate-800\/30 { background-color:#eef3f9 !important; }
@@ -1101,19 +1112,50 @@
         }
 
         function updateChartsTheme(isDark) {
-            const textColor = isDark ? '#94a3b8' : '#334155'; const gridColor = isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.06)';
-            if (trendChartInstance) { trendChartInstance.options.scales.y.grid.color = gridColor; trendChartInstance.options.scales.y.ticks.color = textColor; trendChartInstance.options.scales.x.ticks.color = textColor; trendChartInstance.update(); }
-            if (categoryChartInstance) { categoryChartInstance.options.plugins.legend.labels.color = textColor; categoryChartInstance.update(); }
-            if (unitChartInstance) { if (unitChartInstance.options.scales.y) unitChartInstance.options.scales.y.grid.color = gridColor; unitChartInstance.update(); }
+            const textColor = isDark ? '#94a3b8' : '#334155';
+            const gridColor = isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(15, 23, 42, 0.08)';
+            const tooltipBg = isDark ? 'rgba(13, 21, 38, 0.95)' : 'rgba(255, 255, 255, 0.96)';
+            const tooltipTitle = isDark ? '#f8fafc' : '#0f172a';
+            const tooltipBody = isDark ? '#cbd5e1' : '#334155';
+            const tooltipBorder = isDark ? 'rgba(148, 163, 184, 0.25)' : '#cbd5e1';
+
+            if (trendChartInstance) {
+                trendChartInstance.options.scales.y.grid.color = gridColor;
+                trendChartInstance.options.scales.y.ticks.color = textColor;
+                if (trendChartInstance.options.scales.y1) trendChartInstance.options.scales.y1.ticks.color = textColor;
+                trendChartInstance.options.scales.x.ticks.color = textColor;
+                if (trendChartInstance.options.plugins && trendChartInstance.options.plugins.legend && trendChartInstance.options.plugins.legend.labels) {
+                    trendChartInstance.options.plugins.legend.labels.color = textColor;
+                }
+                trendChartInstance.update();
+            }
+            if (categoryChartInstance) {
+                categoryChartInstance.options.plugins.legend.labels.color = textColor;
+                if (categoryChartInstance.data.datasets && categoryChartInstance.data.datasets[0]) {
+                    categoryChartInstance.data.datasets[0].borderColor = isDark ? '#0f172a' : '#ffffff';
+                }
+                categoryChartInstance.update();
+            }
+            if (unitChartInstance) {
+                if (unitChartInstance.options.scales.y) {
+                    unitChartInstance.options.scales.y.grid.color = gridColor;
+                    unitChartInstance.options.scales.y.ticks.color = textColor;
+                }
+                if (unitChartInstance.options.scales.x) unitChartInstance.options.scales.x.ticks.color = textColor;
+                if (unitChartInstance.options.plugins && unitChartInstance.options.plugins.legend && unitChartInstance.options.plugins.legend.labels) {
+                    unitChartInstance.options.plugins.legend.labels.color = textColor;
+                }
+                unitChartInstance.update();
+            }
             if (weekly5GroupChartInstance) {
                 if (weekly5GroupChartInstance.options.scales.y) { weekly5GroupChartInstance.options.scales.y.grid.color = gridColor; weekly5GroupChartInstance.options.scales.y.ticks.color = textColor; }
                 if (weekly5GroupChartInstance.options.scales.x) { weekly5GroupChartInstance.options.scales.x.ticks.color = textColor; }
                 if (weekly5GroupChartInstance.options.plugins && weekly5GroupChartInstance.options.plugins.legend) { weekly5GroupChartInstance.options.plugins.legend.labels.color = textColor; }
                 if (weekly5GroupChartInstance.options.plugins && weekly5GroupChartInstance.options.plugins.tooltip) {
-                    weekly5GroupChartInstance.options.plugins.tooltip.backgroundColor = isDark ? 'rgba(13, 21, 38, 0.95)' : 'rgba(255, 255, 255, 0.96)';
-                    weekly5GroupChartInstance.options.plugins.tooltip.titleColor = isDark ? '#f8fafc' : '#0f172a';
-                    weekly5GroupChartInstance.options.plugins.tooltip.bodyColor = isDark ? '#cbd5e1' : '#334155';
-                    weekly5GroupChartInstance.options.plugins.tooltip.borderColor = isDark ? 'rgba(148, 163, 184, 0.25)' : '#cbd5e1';
+                    weekly5GroupChartInstance.options.plugins.tooltip.backgroundColor = tooltipBg;
+                    weekly5GroupChartInstance.options.plugins.tooltip.titleColor = tooltipTitle;
+                    weekly5GroupChartInstance.options.plugins.tooltip.bodyColor = tooltipBody;
+                    weekly5GroupChartInstance.options.plugins.tooltip.borderColor = tooltipBorder;
                 }
                 weekly5GroupChartInstance.update();
             }
@@ -1537,7 +1579,12 @@
             }
         }
 
-        function applyCustomDateFilter() { setQuickFilterUI(null); applyDateFilter(); }
+        function applyCustomDateFilter() {
+            setQuickFilterUI(null);
+            weeklyViewMode = 'filtered';
+            updateWeeklyModeUI('filtered');
+            applyDateFilter();
+        }
         
         function clearDateFilter() { 
             document.getElementById('filterStartDate').value = ''; 
@@ -1551,7 +1598,11 @@
                 document.getElementById('filterStartDate').value = ''; 
                 document.getElementById('filterEndDate').value = '';
                 filteredData = [...database];
+                weeklyViewMode = 'filtered';
+                updateWeeklyModeUI('filtered');
             } else if (type === '4w') {
+                weeklyViewMode = '4w';
+                updateWeeklyModeUI('4w');
                 if (database.length > 0) {
                     const latestYMD = toYMDString(database[database.length - 1].date);
                     const latestWeek = getSunSatWeekRange(latestYMD);
@@ -1572,6 +1623,8 @@
                     filteredData = [];
                 }
             } else {
+                weeklyViewMode = 'filtered';
+                updateWeeklyModeUI('filtered');
                 const days = parseInt(type);
                 filteredData = database.slice(-days);
                 if (filteredData.length > 0) {
@@ -1872,9 +1925,9 @@
         function initCharts() {
             const isDark = document.documentElement.classList.contains('dark');
             const textColor = isDark ? '#94a3b8' : '#475569'; const gridColor = isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.06)';
-            trendChartInstance = new Chart(document.getElementById('trendChart').getContext('2d'), { type: 'bar', data: { labels: [], datasets: [] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { type: 'linear', position: 'left', grid: { color: gridColor }, ticks: { color: textColor, font: {family: "'JetBrains Mono', monospace"} } }, y1: { type: 'linear', position: 'right', grid: { drawOnChartArea: false }, ticks: { color: textColor, font: {family: "'JetBrains Mono', monospace"} } }, x: { ticks: { color: textColor, font: {family: "'JetBrains Mono', monospace"} } } } }});
+            trendChartInstance = new Chart(document.getElementById('trendChart').getContext('2d'), { type: 'bar', data: { labels: [], datasets: [] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textColor } } }, scales: { y: { type: 'linear', position: 'left', grid: { color: gridColor }, ticks: { color: textColor, font: {family: "'JetBrains Mono', monospace"} } }, y1: { type: 'linear', position: 'right', grid: { drawOnChartArea: false }, ticks: { color: textColor, font: {family: "'JetBrains Mono', monospace"} } }, x: { ticks: { color: textColor, font: {family: "'JetBrains Mono', monospace"} } } } }});
             categoryChartInstance = new Chart(document.getElementById('categoryChart').getContext('2d'), { type: 'doughnut', data: { labels: [], datasets: [] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: textColor, boxWidth: 12, padding: 15, font: {family: "'Plus Jakarta Sans', sans-serif"} } } } }});
-            unitChartInstance = new Chart(document.getElementById('unitChart').getContext('2d'), { type: 'bar', data: { labels: [], datasets: [] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { grid: { color: gridColor }, ticks: { color: textColor, font: {family: "'JetBrains Mono', monospace"} } }, x: { ticks: { color: textColor, font: {family: "'JetBrains Mono', monospace"} } } } }});
+            unitChartInstance = new Chart(document.getElementById('unitChart').getContext('2d'), { type: 'bar', data: { labels: [], datasets: [] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textColor } } }, scales: { y: { grid: { color: gridColor }, ticks: { color: textColor, font: {family: "'JetBrains Mono', monospace"} } }, x: { ticks: { color: textColor, font: {family: "'JetBrains Mono', monospace"} } } } }});
             const w5Canvas = document.getElementById('weekly5GroupChart');
             if (w5Canvas) {
                 weekly5GroupChartInstance = new Chart(w5Canvas.getContext('2d'), {
@@ -2051,25 +2104,48 @@
             return `${d}/${m}`;
         }
 
-        function getSunSatWeekRange(ymd) {
-            const dt = parseYMDLocal(ymd);
-            if (!dt) return null;
+        // Tính thông tin tuần (Chủ Nhật -> Thứ 7) và số tuần thực trong năm (Tuần 1 chứa 01/01, chuẩn WEEKNUM CN-T7)
+        function getSunSatWeekFromDate(dt) {
+            if (!dt || isNaN(dt.getTime())) return null;
             const dow = dt.getDay(); // 0 = Chủ Nhật, 6 = Thứ 7
             const start = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() - dow);
             const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+            // Xác định năm của tuần theo ngày Thứ 7 (tuần chứa 01/01 luôn là Tuần 1 của năm mới)
+            const weekYear = end.getFullYear();
+            const jan1 = new Date(weekYear, 0, 1);
+            const firstSunday = new Date(weekYear, 0, 1 - jan1.getDay());
+            const diffDays = Math.round((start.getTime() - firstSunday.getTime()) / 86400000);
+            const weekNum = Math.floor(diffDays / 7) + 1;
             return {
                 key: formatDateYMD(start),
                 start,
                 end,
                 startYMD: formatDateYMD(start),
                 endYMD: formatDateYMD(end),
+                weekNum,
+                weekYear,
                 shortRange: `${formatDateDM(start)} - ${formatDateDM(end)}`,
-                fullRange: `CN ${formatDateDM(start)} - T7 ${formatDateDM(end)}/${end.getFullYear()}`
+                fullRange: `CN ${formatDateDM(start)} - T7 ${formatDateDM(end)}/${end.getFullYear()}`,
+                label: `Tuần ${weekNum}`
             };
         }
 
-        function setWeeklyViewMode(mode) {
-            weeklyViewMode = mode;
+        function getSunSatWeekRange(ymd) {
+            const dt = parseYMDLocal(ymd);
+            if (!dt) return null;
+            return getSunSatWeekFromDate(dt);
+        }
+
+        function createEmptyWeekBucket(wkInfo) {
+            return {
+                ...wkInfo,
+                records: [],
+                groups: { eport: 0, invoice: 0, process: 0, contact: 0, other: 0 },
+                total: 0
+            };
+        }
+
+        function updateWeeklyModeUI(mode) {
             ['4w', 'filtered'].forEach(m => {
                 const btn = document.getElementById(`btn-weekly-mode-${m}`);
                 if (btn) {
@@ -2078,6 +2154,11 @@
                         : "px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-xs font-bold transition active:scale-95";
                 }
             });
+        }
+
+        function setWeeklyViewMode(mode) {
+            weeklyViewMode = mode;
+            updateWeeklyModeUI(mode);
             renderWeekly5GroupsSection();
         }
 
@@ -2094,7 +2175,7 @@
             renderWeekly5GroupsSection();
         }
 
-        // Xây dựng dữ liệu tổng hợp theo tuần (Chủ Nhật -> Thứ 7) cho 5 nhóm chính
+        // Xây dựng dữ liệu tổng hợp theo tuần (Chủ Nhật -> Thứ 7) theo mốc tuần thực cả năm cho 5 nhóm chính
         function buildWeekly5GroupData() {
             let sourceRecords = [];
             let weekBuckets = [];
@@ -2105,23 +2186,11 @@
                 const latestWeek = getSunSatWeekRange(latestYMD);
                 if (!latestWeek) return { weeks: [], records: [], extraCats: [] };
 
-                // Tạo 4 tuần CN -> T7 liên tiếp kết thúc tại tuần mới nhất
+                // Tạo 4 tuần CN -> T7 liên tiếp kết thúc tại tuần mới nhất (lấy đúng số tuần của cả năm)
                 for (let offset = 3; offset >= 0; offset--) {
                     const sun = new Date(latestWeek.start.getFullYear(), latestWeek.start.getMonth(), latestWeek.start.getDate() - offset * 7);
-                    const sat = new Date(sun.getFullYear(), sun.getMonth(), sun.getDate() + 6);
-                    weekBuckets.push({
-                        key: formatDateYMD(sun),
-                        start: sun,
-                        end: sat,
-                        startYMD: formatDateYMD(sun),
-                        endYMD: formatDateYMD(sat),
-                        shortRange: `${formatDateDM(sun)} - ${formatDateDM(sat)}`,
-                        fullRange: `CN ${formatDateDM(sun)} - T7 ${formatDateDM(sat)}/${sat.getFullYear()}`,
-                        label: `Tuần ${4 - offset}`,
-                        records: [],
-                        groups: { eport: 0, invoice: 0, process: 0, contact: 0, other: 0 },
-                        total: 0
-                    });
+                    const wkInfo = getSunSatWeekFromDate(sun);
+                    if (wkInfo) weekBuckets.push(createEmptyWeekBucket(wkInfo));
                 }
 
                 const minYMD = weekBuckets[0].startYMD;
@@ -2132,26 +2201,75 @@
                 });
             } else {
                 sourceRecords = [...(filteredData || [])];
-                if (sourceRecords.length === 0) return { weeks: [], records: [], extraCats: [] };
+                const filterStartStr = document.getElementById('filterStartDate')?.value || '';
+                const filterEndStr = document.getElementById('filterEndDate')?.value || '';
 
-                const weekMap = new Map();
-                sourceRecords.forEach(r => {
-                    const ymd = toYMDString(r.date);
-                    const wk = getSunSatWeekRange(ymd);
-                    if (!wk) return;
-                    if (!weekMap.has(wk.key)) {
-                        weekMap.set(wk.key, {
-                            ...wk,
-                            label: '',
-                            records: [],
-                            groups: { eport: 0, invoice: 0, process: 0, contact: 0, other: 0 },
-                            total: 0
-                        });
+                // Nếu người dùng lọc khoảng Từ ngày -> Đến ngày cụ thể: tạo đúng chuỗi tuần CN->T7 phủ trọn khoảng ngày đã chọn
+                if (filterStartStr && filterEndStr && filterStartStr <= filterEndStr) {
+                    const startWk = getSunSatWeekRange(filterStartStr);
+                    const endWk = getSunSatWeekRange(filterEndStr);
+                    if (startWk && endWk) {
+                        const spanWeeks = Math.round((endWk.start.getTime() - startWk.start.getTime()) / (7 * 86400000)) + 1;
+                        if (spanWeeks > 0 && spanWeeks <= 60) {
+                            for (let i = 0; i < spanWeeks; i++) {
+                                const sun = new Date(startWk.start.getFullYear(), startWk.start.getMonth(), startWk.start.getDate() + i * 7);
+                                const wkInfo = getSunSatWeekFromDate(sun);
+                                if (wkInfo) weekBuckets.push(createEmptyWeekBucket(wkInfo));
+                            }
+                        }
                     }
-                });
-                weekBuckets = Array.from(weekMap.values()).sort((a, b) => a.key.localeCompare(b.key));
-                weekBuckets.forEach((w, idx) => { w.label = `Tuần ${idx + 1}`; });
+                } else if (filterStartStr && !filterEndStr) {
+                    const startWk = getSunSatWeekRange(filterStartStr);
+                    const endYmd = sourceRecords.length > 0 ? toYMDString(sourceRecords[sourceRecords.length - 1].date) : filterStartStr;
+                    const endWk = getSunSatWeekRange(endYmd >= filterStartStr ? endYmd : filterStartStr);
+                    if (startWk && endWk) {
+                        const spanWeeks = Math.round((endWk.start.getTime() - startWk.start.getTime()) / (7 * 86400000)) + 1;
+                        if (spanWeeks > 0 && spanWeeks <= 60) {
+                            for (let i = 0; i < spanWeeks; i++) {
+                                const sun = new Date(startWk.start.getFullYear(), startWk.start.getMonth(), startWk.start.getDate() + i * 7);
+                                const wkInfo = getSunSatWeekFromDate(sun);
+                                if (wkInfo) weekBuckets.push(createEmptyWeekBucket(wkInfo));
+                            }
+                        }
+                    }
+                } else if (!filterStartStr && filterEndStr) {
+                    const endWk = getSunSatWeekRange(filterEndStr);
+                    const startYmd = sourceRecords.length > 0 ? toYMDString(sourceRecords[0].date) : filterEndStr;
+                    const startWk = getSunSatWeekRange(startYmd <= filterEndStr ? startYmd : filterEndStr);
+                    if (startWk && endWk) {
+                        const spanWeeks = Math.round((endWk.start.getTime() - startWk.start.getTime()) / (7 * 86400000)) + 1;
+                        if (spanWeeks > 0 && spanWeeks <= 60) {
+                            for (let i = 0; i < spanWeeks; i++) {
+                                const sun = new Date(startWk.start.getFullYear(), startWk.start.getMonth(), startWk.start.getDate() + i * 7);
+                                const wkInfo = getSunSatWeekFromDate(sun);
+                                if (wkInfo) weekBuckets.push(createEmptyWeekBucket(wkInfo));
+                            }
+                        }
+                    }
+                }
+
+                // Fallback (chế độ "Tất Cả" hoặc khoảng lọc > 60 tuần): gom theo các tuần thực tế có trong dữ liệu lọc
+                if (weekBuckets.length === 0) {
+                    if (sourceRecords.length === 0) return { weeks: [], records: [], extraCats: [] };
+                    const weekMap = new Map();
+                    sourceRecords.forEach(r => {
+                        const ymd = toYMDString(r.date);
+                        const wk = getSunSatWeekRange(ymd);
+                        if (!wk) return;
+                        if (!weekMap.has(wk.key)) {
+                            weekMap.set(wk.key, createEmptyWeekBucket(wk));
+                        }
+                    });
+                    weekBuckets = Array.from(weekMap.values()).sort((a, b) => a.key.localeCompare(b.key));
+                }
             }
+
+            // Nếu các tuần nằm ở nhiều năm khác nhau -> thêm "/YYYY" vào nhãn (VD: Tuần 52/2025, Tuần 1/2026)
+            const uniqueYears = new Set(weekBuckets.map(w => w.weekYear));
+            const multiYear = uniqueYears.size > 1;
+            weekBuckets.forEach(w => {
+                w.label = multiYear ? `Tuần ${w.weekNum}/${w.weekYear}` : `Tuần ${w.weekNum}`;
+            });
 
             const weekByKey = {};
             weekBuckets.forEach(w => { weekByKey[w.key] = w; });
@@ -2200,13 +2318,16 @@
             lastWeeklySummary = summary;
             const { weeks, extraCats } = summary;
 
-            // Cập nhật badge phạm vi tuần
+            // Cập nhật badge phạm vi tuần theo đúng số tuần trong năm
             const badge = document.getElementById('weeklyRangeBadge');
             if (badge) {
-                if (weeks.length > 0) {
-                    badge.innerText = weeklyViewMode === '4w'
-                        ? `4 Tuần Gần Nhất (${weeks[0].shortRange.split(' - ')[0]} → ${weeks[weeks.length - 1].shortRange.split(' - ')[1]})`
-                        : `${weeks.length} Tuần Theo Bộ Lọc (${weeks[0].shortRange.split(' - ')[0]} → ${weeks[weeks.length - 1].shortRange.split(' - ')[1]})`;
+                if (weeks.length === 1) {
+                    badge.innerText = `${weeks[0].label}/${weeks[0].weekYear} (${weeks[0].shortRange})`;
+                } else if (weeks.length > 1) {
+                    const firstW = weeks[0];
+                    const lastW = weeks[weeks.length - 1];
+                    const prefix = weeklyViewMode === '4w' ? '4 Tuần Gần Nhất: ' : '';
+                    badge.innerText = `${prefix}${firstW.label} → ${lastW.label} (${firstW.shortRange.split(' - ')[0]} → ${lastW.shortRange.split(' - ')[1]})`;
                 } else {
                     badge.innerText = 'Không có dữ liệu';
                 }
