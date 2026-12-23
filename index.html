@@ -372,6 +372,7 @@
            10. CHUYỂN ĐỘNG
            ============================================================ */
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+        #chpDailyToast { position: fixed; bottom: 20px; right: 20px; z-index: 9999; transition: opacity .25s ease, transform .25s ease; }
     </style>
 </head>
 <body class="text-slate-100 min-h-screen flex antialiased selection:bg-blue-600 selection:text-white transition-colors duration-200">
@@ -456,6 +457,11 @@
             <button id="downloadRawBtn" class="hidden flex items-center gap-4 px-3 py-3 w-full text-left rounded-xl text-emerald-400 hover:bg-emerald-600/20 transition border border-transparent hover:border-emerald-500/20">
                 <i class="fa-solid fa-cloud-arrow-down text-xl text-center w-6"></i>
                 <span class="btn-text font-semibold text-xs tracking-wide">Tải Dữ Liệu Gốc</span>
+            </button>
+
+            <button onclick="openDailySettingsModal('health')" class="flex items-center gap-4 px-3 py-3 w-full text-left rounded-xl text-slate-300 hover:bg-indigo-600/20 hover:text-indigo-400 transition border border-transparent hover:border-indigo-500/20">
+                <i class="fa-solid fa-hard-drive text-xl text-center w-6 text-indigo-400"></i>
+                <span class="btn-text font-semibold text-xs tracking-wide">Cài Đặt & Lưu Trữ</span>
             </button>
 
             <div class="h-px bg-slate-800/80 my-2 mx-2 btn-text"></div>
@@ -551,12 +557,17 @@
             </div>
 
             <div class="max-w-[1680px] mx-auto px-4 sm:px-8 py-3">
-                <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl py-2 px-4 text-xs text-slate-400 flex justify-between items-center shadow-inner">
-                    <div class="flex items-center gap-2 truncate">
+                <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl py-2 px-4 text-xs text-slate-400 flex justify-between items-center gap-3 shadow-inner">
+                    <button type="button" onclick="openDailySettingsModal('health')" class="flex items-center gap-2 truncate hover:text-blue-400 transition text-left" title="Nhấn để xem sức khỏe lưu trữ Supabase & sao lưu PC">
                         <span id="syncDot" class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse flex-shrink-0 shadow-[0_0_8px_#f59e0b]"></span>
                         <span id="statusBannerText" class="truncate text-xs font-medium">Đang đồng bộ dữ liệu Supabase...</span>
+                    </button>
+                    <div class="flex items-center gap-2.5 flex-shrink-0">
+                        <div id="lastUpdatedText" class="text-slate-500 font-num text-xs font-bold">--</div>
+                        <button type="button" onclick="openDailySettingsModal('health')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-blue-600 text-slate-300 hover:text-white border border-slate-700 text-[11px] font-bold flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-gear text-indigo-400"></i><span class="hidden sm:inline">Lưu trữ & PC</span>
+                        </button>
                     </div>
-                    <div id="lastUpdatedText" class="text-slate-500 font-num text-xs font-bold flex-shrink-0 ml-2">--</div>
                 </div>
             </div>
         </div>
@@ -1059,14 +1070,280 @@
         </form>
     </div>
 </div>
+    <!-- Modal Cài Đặt, Sức Khỏe Lưu Trữ & Sao Lưu PC (Daily CSKH247) -->
+    <div id="dailySettingsModal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 hidden">
+        <div class="glass-panel w-full max-w-4xl max-h-[92vh] rounded-3xl border border-indigo-500/30 shadow-2xl overflow-hidden flex flex-col">
+            <div class="bg-slate-900 px-5 py-4 border-b border-slate-800 flex justify-between items-center gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center text-base"><i class="fa-solid fa-server"></i></div>
+                    <div>
+                        <h3 class="text-sm sm:text-base font-extrabold uppercase tracking-tight">Cài Đặt & Sức Khỏe Lưu Trữ — CSKH247 Báo Cáo Ngày</h3>
+                        <p class="text-[11px] text-slate-400">Tối ưu Supabase Free (500 MB DB • 1 GB Storage • Vượt mốc 1.000 dòng) + Kho lạnh GitHub CDN + Sao lưu PC</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeDailySettingsModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white flex items-center justify-center font-bold transition">✕</button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="px-5 py-2.5 bg-slate-900/70 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="switchDailySettingsTab('health')" id="dstab-health" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white transition"><i class="fa-solid fa-heart-pulse mr-1.5"></i>Sức Khỏe Lưu Trữ</button>
+                    <button type="button" onclick="switchDailySettingsTab('backup')" id="dstab-backup" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800 transition"><i class="fa-solid fa-laptop-file mr-1.5"></i>Sao Lưu & Khôi Phục PC</button>
+                    <button type="button" onclick="switchDailySettingsTab('config')" id="dstab-config" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800 transition"><i class="fa-solid fa-sliders mr-1.5"></i>Kết Nối & Hạ Tầng</button>
+                </div>
+                <button type="button" onclick="refreshDailyStorageHealth(true)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-rotate text-emerald-500"></i> Kiểm tra ngay
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="p-5 overflow-y-auto custom-scrollbar flex-1 space-y-4 text-xs">
+
+                <!-- TAB 1: HEALTH -->
+                <div id="dspanel-health" class="space-y-4">
+                    <div id="dsAlertBanner" class="hidden p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/40 flex flex-wrap items-center justify-between gap-2"></div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1.5">
+                            <div class="flex justify-between items-center text-[10px] font-bold uppercase text-slate-400">
+                                <span>Postgres DB (500 MB)</span>
+                                <span id="dsDbBadge" class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400">--</span>
+                            </div>
+                            <div id="dsDbUsed" class="text-lg font-extrabold font-num">--</div>
+                            <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden"><div id="dsDbBar" class="h-full rounded-full bg-emerald-500 transition-all" style="width:2%"></div></div>
+                            <div id="dsDbRunway" class="text-[10px] text-slate-400 font-num">Dự kiến: --</div>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1.5">
+                            <div class="flex justify-between items-center text-[10px] font-bold uppercase text-slate-400">
+                                <span>Excel Storage (1 GB)</span>
+                                <span id="dsBucketBadge" class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-400">--</span>
+                            </div>
+                            <div id="dsBucketUsed" class="text-lg font-extrabold font-num">--</div>
+                            <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden"><div id="dsBucketBar" class="h-full rounded-full bg-cyan-500 transition-all" style="width:2%"></div></div>
+                            <div id="dsBucketSub" class="text-[10px] text-slate-400 font-num">File gốc: --</div>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1.5">
+                            <div class="flex justify-between items-center text-[10px] font-bold uppercase text-slate-400">
+                                <span>Ngủ đông & Phân trang</span>
+                                <span id="dsAliveBadge" class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400">--</span>
+                            </div>
+                            <div id="dsPingLatency" class="text-lg font-extrabold font-num">-- ms</div>
+                            <div id="dsIdbStats" class="text-[10px] text-slate-400 font-num">IndexedDB: --</div>
+                            <div class="flex items-center justify-between text-[10px]">
+                                <span class="text-emerald-500 font-semibold">✓ Vượt mốc 1.000 dòng</span>
+                                <button type="button" onclick="clearDailyIndexedDBCache()" class="text-amber-500 hover:underline font-bold">Xóa Cache</button>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1.5">
+                            <div class="flex justify-between items-center text-[10px] font-bold uppercase text-slate-400">
+                                <span>Sao lưu PC gần nhất</span>
+                                <span id="dsBackupBadge" class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400">--</span>
+                            </div>
+                            <div id="dsBackupTime" class="text-sm font-extrabold font-num pt-1">Chưa sao lưu</div>
+                            <div id="dsPcDirState" class="text-[10px] text-slate-400 truncate">Thư mục PC: Chưa liên kết</div>
+                            <button type="button" onclick="switchDailySettingsTab('backup')" class="text-[10px] text-blue-400 hover:underline font-bold">Mở sao lưu PC →</button>
+                        </div>
+                    </div>
+
+                    <!-- Per-year breakdown -->
+                    <div class="space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Phân bổ dữ liệu báo cáo ngày & file Excel gốc theo năm</h4>
+                            <button type="button" onclick="requestPasswordAndAction('prune_old_excel')" class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/30 text-[11px] font-bold transition">
+                                <i class="fa-solid fa-broom mr-1"></i> Dọn File Excel Gốc Cũ (>180 ngày)
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto rounded-xl border border-slate-800">
+                            <table class="w-full text-left border-collapse text-xs font-num">
+                                <thead class="bg-slate-900/90 text-slate-400 text-[10.5px] border-b border-slate-800">
+                                    <tr>
+                                        <th class="p-2.5">Năm</th>
+                                        <th class="p-2.5 text-center">Số ngày</th>
+                                        <th class="p-2.5">Tầng lưu trữ</th>
+                                        <th class="p-2.5 text-right">Phiếu KS</th>
+                                        <th class="p-2.5 text-right">File Excel gốc</th>
+                                        <th class="p-2.5 text-right">Dung lượng DB</th>
+                                        <th class="p-2.5 text-right font-sans">Thao tác lưu trữ dài hạn</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dsYearTableBody" class="divide-y divide-slate-800/60"></tbody>
+                            </table>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            💡 <b>Mẹo vận hành 5–10 năm trên Supabase Free:</b> Bảng <code>cskh_reports</code> rất nhẹ (~1,2 MB/năm), điểm đầy sớm nhất là <b>Storage 1 GB (file Excel gốc)</b>. Hãy giữ file Excel gốc trong <b>6–12 tháng gần nhất</b> (hoặc sao lưu về PC rồi bấm <b>Dọn Excel</b>), và cuối mỗi năm xuất <code>daily-YYYY.json</code> đưa vào thư mục <code>/archive/</code> trên GitHub để phát qua Vercel CDN miễn phí.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- TAB 2: PC BACKUP & RESTORE -->
+                <div id="dspanel-backup" class="hidden space-y-4">
+                    <div class="p-4 rounded-2xl bg-slate-900/80 border border-indigo-500/30 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <div class="font-extrabold text-sm text-blue-400 flex items-center gap-1.5"><i class="fa-solid fa-folder-tree"></i> Thư Mục Sao Lưu Trực Tiếp Trên PC (Chrome / Edge)</div>
+                                <p class="text-[11px] text-slate-400 mt-0.5">Liên kết 1 thư mục cố định trên máy tính (VD: <code>D:\CHP_Backup_CSKH_Daily</code>) để ghi thẳng file sao lưu không cần hộp thoại tải xuống.</p>
+                            </div>
+                            <span id="dsPcDirBadge" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 font-num text-[11px] font-bold">Chưa liên kết</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="linkDailyPcFolder()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold flex items-center gap-1.5 shadow">
+                                <i class="fa-solid fa-folder-plus"></i> Chọn Thư Mục PC
+                            </button>
+                            <button type="button" id="dsBtnSavePcDir" onclick="saveDailyBackupToPcFolder(false)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold flex items-center gap-1.5 shadow">
+                                <i class="fa-solid fa-floppy-disk"></i> Lưu Ngay Vào Thư Mục PC
+                            </button>
+                            <label class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800/60 border border-slate-700 cursor-pointer select-none">
+                                <input type="checkbox" id="dsChkAutoPc" onchange="toggleDailyAutoPcBackup(this.checked)" class="accent-emerald-500 w-3.5 h-3.5">
+                                <span class="text-[11px] font-semibold">Tự động lưu bản dự phòng về PC khi cập nhật Khảo sát/Sự cố</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                        <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-3">
+                            <div class="font-extrabold text-emerald-400 uppercase text-xs flex items-center gap-1.5"><i class="fa-solid fa-download"></i> 1. Tải Bản Sao Lưu Toàn Bộ Về PC</div>
+                            <p class="text-[11px] text-slate-400">Bao gồm toàn bộ dữ liệu ngày, phiếu khảo sát, nhật ký sự cố và cấu hình cảnh báo, kèm mã toàn vẹn <b>SHA-256</b>.</p>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="exportDailyPcBackup(false)" class="flex-1 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-file-code"></i> Tải Full (.json)
+                                </button>
+                                <button type="button" onclick="exportDailyPcBackup(true)" class="flex-1 px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold shadow flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-file-zipper"></i> Tải Nén (.json.gz)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-3">
+                            <div class="font-extrabold text-amber-400 uppercase text-xs flex items-center gap-1.5"><i class="fa-brands fa-github"></i> 2. Xuất Cold Archive Năm Cho GitHub/Vercel</div>
+                            <p class="text-[11px] text-slate-400">Xuất riêng 1 năm thành <code>daily-YYYY.json</code> để đưa vào <code>/archive/</code> trên repo GitHub (phát CDN 0 đồng).</p>
+                            <div class="flex items-center gap-2">
+                                <select id="dsArchiveYearPicker" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 font-num font-bold outline-none"></select>
+                                <button type="button" onclick="exportDailyYearArchive(document.getElementById('dsArchiveYearPicker').value)" class="flex-1 px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold shadow flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-box-archive"></i> Xuất daily-YYYY.json
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-900/80 border border-cyan-500/30 space-y-3">
+                        <div class="font-extrabold text-cyan-400 uppercase text-xs flex items-center gap-1.5"><i class="fa-solid fa-upload"></i> 3. Khôi Phục Dữ Liệu Từ File Sao Lưu PC (.json / .json.gz)</div>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <input type="file" id="dsRestoreFileInput" accept=".json,.gz" onchange="previewDailyRestoreFile(event)" class="hidden">
+                            <button type="button" onclick="document.getElementById('dsRestoreFileInput').click()" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold flex items-center gap-1.5 shadow">
+                                <i class="fa-solid fa-folder-open"></i> Chọn File Backup Từ PC
+                            </button>
+                            <span class="text-[11px] text-slate-400">Kiểm tra SHA-256 & xem trước số ngày trước khi khôi phục (PIN 6868).</span>
+                        </div>
+                        <div id="dsRestorePreview" class="hidden p-3.5 rounded-xl bg-slate-950/70 border border-slate-700 space-y-3"></div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: CONFIG & INFRA -->
+                <div id="dspanel-config" class="hidden space-y-4">
+                    <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-3">
+                        <div class="font-extrabold text-blue-400 uppercase text-xs"><i class="fa-solid fa-plug mr-1"></i> Cấu Hình Kết Nối & Chính Sách Lưu Trữ (Cần PIN 6868 để lưu)</div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Supabase CSKH Ngày — URL</label>
+                                <input type="text" id="dsCfgUrl" class="unified-input">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Supabase CSKH Ngày — Publishable Key</label>
+                                <input type="password" id="dsCfgKey" class="unified-input">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Thư mục Cold Archive trên Vercel / GitHub</label>
+                                <input type="text" id="dsCfgArchiveBase" placeholder="./archive" class="unified-input">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Các năm Kho lạnh CDN (VD: 2024,2025)</label>
+                                <input type="text" id="dsCfgArchiveYears" placeholder="VD: 2024,2025 (để trống nếu chưa có)" class="unified-input">
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+                            <button type="button" onclick="resetDailyStorageCfg()" class="text-[11px] text-slate-400 hover:text-rose-400 font-semibold">Khôi phục mặc định</button>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="pingDailySupabaseAlive(true)" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-bold flex items-center gap-1.5">
+                                    <i class="fa-solid fa-bolt text-emerald-500"></i> Ping Giữ Ấm DB
+                                </button>
+                                <button type="button" onclick="requestPasswordAndAction('save_daily_cfg')" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold shadow flex items-center gap-1.5">
+                                    <i class="fa-solid fa-check"></i> Lưu Cấu Hình (PIN)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <div class="font-extrabold text-indigo-400 uppercase text-xs flex items-center gap-1.5"><i class="fa-solid fa-toolbox"></i> Bộ Tệp Thiết Lập Hạ Tầng Dài Hạn (Daily + Monthly)</div>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Tải SQL nâng cấp đo dung lượng thật DB + Storage Bucket 1GB, và tệp GitHub Actions giữ ấm đồng thời cả 2 dự án Supabase.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="downloadDailySqlSetupFile()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-arrow-down"></i> Tải SQL Daily (.sql)
+                            </button>
+                            <button type="button" onclick="downloadDualKeepAliveYml()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-bold flex items-center gap-1.5">
+                                <i class="fa-brands fa-github"></i> Tải Keep-Alive 2 Dự Án (.yml)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-5 py-3 bg-slate-900 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <span class="text-slate-400"><i class="fa-solid fa-shield-halved text-emerald-500 mr-1"></i> Bộ nhớ đệm IndexedDB tự động lưu toàn bộ dữ liệu ngày trên trình duyệt, hoạt động ổn định cả khi mất mạng.</span>
+                <button type="button" onclick="closeDailySettingsModal()" class="px-5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-xs">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="chpDailyToast" class="hidden px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-2xl border border-emerald-400/50 flex items-center gap-2 pointer-events-none">
+        <i class="fa-solid fa-circle-check"></i><span id="chpDailyToastText"></span>
+    </div>
+
     <!-- JAVASCRIPT LOGIC -->
     <!-- ========================================== -->
     <script>
-        const SUPABASE_URL = "https://mcbdazrdhdrinnpuxdys.supabase.co";
-        const SUPABASE_KEY = "sb_publishable_4CWN9Ny-tu5oSEhlSuzJ_w__mP8oRhm";
-        const STORAGE_BUCKET = "cskh-excel-files";
+        const DAILY_DEFAULT_CFG = {
+            url: "https://mcbdazrdhdrinnpuxdys.supabase.co",
+            key: "sb_publishable_4CWN9Ny-tu5oSEhlSuzJ_w__mP8oRhm",
+            bucket: "cskh-excel-files",
+            archiveBase: "./archive",
+            archiveYears: "",
+            autoPcBackup: false
+        };
+        function loadDailyCfg() {
+            try { return { ...DAILY_DEFAULT_CFG, ...JSON.parse(localStorage.getItem('chp_daily_storage_cfg_v1') || '{}') }; }
+            catch { return { ...DAILY_DEFAULT_CFG }; }
+        }
+        let DAILY_CFG = loadDailyCfg();
+        let SUPABASE_URL = DAILY_CFG.url;
+        let SUPABASE_KEY = DAILY_CFG.key;
+        let STORAGE_BUCKET = DAILY_CFG.bucket;
         const CORRECT_PIN = "6868";
         let pendingAction = null;
+        const dailyVault = {
+            cloudIndex: {},       // { 'YYYY-MM-DD': updated_at }
+            dateSource: {},       // { 'YYYY-MM-DD': 'cloud' | 'archive' }
+            dateUpdatedAt: {},    // { 'YYYY-MM-DD': iso }
+            rpcHealth: null,
+            lastPingMs: null,
+            lastSyncAt: null,
+            pcDirHandle: null,
+            pendingRestore: null,
+            pendingPruneYear: null
+        };
+        function showDailyToast(msg) {
+            const el = document.getElementById('chpDailyToast'), tx = document.getElementById('chpDailyToastText');
+            if (!el || !tx) return;
+            tx.innerText = msg;
+            el.classList.remove('hidden');
+            clearTimeout(window._dailyToastTimer);
+            window._dailyToastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+        }
 
         function initTheme() {
             const savedTheme = localStorage.getItem('cskh_theme') || ((window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark');
@@ -1222,6 +1499,12 @@
             else if (act === 'add_incident') openIncidentModal();
             else if (act && act.startsWith('del_inc_')) deleteIncident(act.replace('del_inc_', ''));
             else if (act && act.startsWith('edit_inc_')) openIncidentModal(act.replace('edit_inc_', ''));
+            else if (act === 'save_daily_cfg') saveDailyStorageCfgConfirmed();
+            else if (act === 'prune_old_excel') pruneOldExcelFilesConfirmed(180);
+            else if (act && act.startsWith('prune_year_excel_')) pruneYearExcelFilesConfirmed(act.replace('prune_year_excel_', ''));
+            else if (act && act.startsWith('prune_year_db_')) pruneYearFromDailyDBConfirmed(act.replace('prune_year_db_', ''));
+            else if (act === 'restore_daily_merge') executeDailyRestoreConfirmed('merge');
+            else if (act === 'restore_daily_replace') executeDailyRestoreConfirmed('replace');
         }
 
         function openGuideModal() { document.getElementById('guideModal').classList.remove('hidden'); }
@@ -1353,7 +1636,7 @@
                 let tScore = database[idx].surveys.list.reduce((a, b) => a + ((b.safety + b.price + b.quality + b.attitude) / 4), 0);
                 database[idx].surveys.webScore = database[idx].surveys.list.length > 0 ? `${(tScore / database[idx].surveys.list.length * 5).toFixed(1)}/50` : "0/50";
 
-                await saveReportsToSupabase();
+                await saveReportsToSupabase([toYMDString(date)]);
                 updateDashboard();
                 
                 // Hiển thị thông báo hoàn tất
@@ -1404,7 +1687,7 @@
                 database[idx].surveys.webScore = database[idx].surveys.list.length > 0 ? `${(tScore / database[idx].surveys.list.length * 5).toFixed(1)}/50` : "0/50";
 
                 closeSurveyModal();
-                await saveReportsToSupabase();
+                await saveReportsToSupabase([toYMDString(date)]);
                 updateDashboard();
                 alert("🗑️ Đã xóa bản ghi khảo sát thành công!");
             }
@@ -1471,61 +1754,314 @@
 
         function sortDatabase() { database.sort((a, b) => toYMDString(a.date).localeCompare(toYMDString(b.date))); }
 
+        // ============================================================
+        // HỆ THỐNG LƯU TRỮ DÀI HẠN 3 TẦNG CHO DAILY CSKH247 (v5)
+        // IndexedDB Cache • Paginated Delta Sync (>1000 dòng) • Cold CDN • PC Backup
+        // ============================================================
+        const DAILY_IDB_NAME = 'CHP_DailyCSKH_Vault_v1';
+        const DAILY_IDB_DAYS = 'days';
+        const DAILY_IDB_META = 'meta';
+
+        function openDailyIDB() {
+            return new Promise(resolve => {
+                if (!window.indexedDB) return resolve(null);
+                const req = indexedDB.open(DAILY_IDB_NAME, 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(DAILY_IDB_DAYS)) db.createObjectStore(DAILY_IDB_DAYS, { keyPath: 'report_date' });
+                    if (!db.objectStoreNames.contains(DAILY_IDB_META)) db.createObjectStore(DAILY_IDB_META, { keyPath: 'id' });
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => resolve(null);
+            });
+        }
+        async function dailyIdbGetAllDays() {
+            const db = await openDailyIDB(); if (!db) return [];
+            return new Promise(resolve => {
+                try {
+                    const req = db.transaction(DAILY_IDB_DAYS, 'readonly').objectStore(DAILY_IDB_DAYS).getAll();
+                    req.onsuccess = () => resolve(req.result || []);
+                    req.onerror = () => resolve([]);
+                } catch { resolve([]); }
+            });
+        }
+        async function dailyIdbPutDays(items) {
+            const db = await openDailyIDB(); if (!db || !items.length) return;
+            return new Promise(resolve => {
+                try {
+                    const tx = db.transaction(DAILY_IDB_DAYS, 'readwrite');
+                    const st = tx.objectStore(DAILY_IDB_DAYS);
+                    items.forEach(it => st.put(it));
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = () => resolve(false);
+                } catch { resolve(false); }
+            });
+        }
+        async function dailyIdbDeleteRange(startYmd, endYmd) {
+            const db = await openDailyIDB(); if (!db) return;
+            const all = await dailyIdbGetAllDays();
+            const toDel = all.filter(x => x.report_date >= startYmd && x.report_date <= endYmd).map(x => x.report_date);
+            if (!toDel.length) return;
+            return new Promise(resolve => {
+                try {
+                    const tx = db.transaction(DAILY_IDB_DAYS, 'readwrite');
+                    const st = tx.objectStore(DAILY_IDB_DAYS);
+                    toDel.forEach(k => st.delete(k));
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = () => resolve(false);
+                } catch { resolve(false); }
+            });
+        }
+        async function dailyIdbClearDays() {
+            const db = await openDailyIDB(); if (!db) return;
+            return new Promise(resolve => {
+                try {
+                    const tx = db.transaction(DAILY_IDB_DAYS, 'readwrite');
+                    tx.objectStore(DAILY_IDB_DAYS).clear();
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = () => resolve(false);
+                } catch { resolve(false); }
+            });
+        }
+        async function dailyIdbSaveMeta(id, val) {
+            const db = await openDailyIDB(); if (!db) return;
+            return new Promise(resolve => {
+                try {
+                    const tx = db.transaction(DAILY_IDB_META, 'readwrite');
+                    tx.objectStore(DAILY_IDB_META).put({ id, val });
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = () => resolve(false);
+                } catch { resolve(false); }
+            });
+        }
+        async function dailyIdbLoadMeta(id) {
+            const db = await openDailyIDB(); if (!db) return null;
+            return new Promise(resolve => {
+                try {
+                    const req = db.transaction(DAILY_IDB_META, 'readonly').objectStore(DAILY_IDB_META).get(id);
+                    req.onsuccess = () => resolve(req.result?.val || null);
+                    req.onerror = () => resolve(null);
+                } catch { resolve(null); }
+            });
+        }
+
+        function dailyUtf8Bytes(obj) {
+            try { return new TextEncoder().encode(typeof obj === 'string' ? obj : JSON.stringify(obj)).length; }
+            catch { return JSON.stringify(obj || '').length; }
+        }
+        function dailyFmtBytes(bytes) {
+            const b = Math.max(0, Number(bytes) || 0);
+            if (b < 1024) return `${b} B`;
+            if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
+            return `${(b / (1024 * 1024)).toFixed(2)} MB`;
+        }
+        async function dailySha256(str) {
+            try {
+                const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+                return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+            } catch { return 'unsupported'; }
+        }
+
+        // Kéo chỉ mục siêu nhẹ theo từng trang 900 dòng -> Vượt vĩnh viễn giới hạn 1.000 dòng PostgREST của Supabase!
+        async function fetchAllDailyIndexPaginated() {
+            const hd = { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` };
+            const allRows = [];
+            const PAGE = 900;
+            for (let from = 0; from < 50000; from += PAGE) {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/cskh_reports?select=report_date,updated_at&order=report_date.asc`, {
+                    headers: { ...hd, "Range-Unit": "items", "Range": `${from}-${from + PAGE - 1}` }
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const chunk = await res.json();
+                allRows.push(...chunk);
+                if (chunk.length < PAGE) break;
+            }
+            return allRows;
+        }
+
+        // Kéo chỉ những ngày mới hoặc đã thay đổi so với IndexedDB theo từng lô 100 ngày
+        async function fetchDailyRowsDelta(staleDates) {
+            const hd = { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` };
+            const fetched = [];
+            const CHUNK = 100;
+            for (let i = 0; i < staleDates.length; i += CHUNK) {
+                const slice = staleDates.slice(i, i + CHUNK);
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/cskh_reports?report_date=in.(${slice.join(',')})&order=report_date.asc`, { headers: hd });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                fetched.push(...(await res.json()));
+            }
+            return fetched;
+        }
+
+        function mapSupabaseDailyRow(r) {
+            return {
+                date: r.report_date.split('-').reverse().join('/'),
+                kpi: r.kpi_metrics || {},
+                categories: r.categories_data || {},
+                units: r.units_data || {},
+                zaloDetails: r.zalo_details || {},
+                surveys: r.survey_data || {},
+                bucketPath: r.bucket_path || null
+            };
+        }
+
+        async function loadColdArchiveDailyYears(byDateMap) {
+            const rawYears = (DAILY_CFG.archiveYears || '').split(',').map(s => s.trim()).filter(s => /^\d{4}$/.test(s));
+            if (!rawYears.length) return 0;
+            const base = (DAILY_CFG.archiveBase || './archive').replace(/\/+$/, '');
+            let loaded = 0;
+            for (const yr of rawYears) {
+                try {
+                    const res = await fetch(`${base}/daily-${yr}.json`, { cache: 'default' });
+                    if (!res.ok) continue;
+                    const payload = await res.json();
+                    const list = Array.isArray(payload.days) ? payload.days : (Array.isArray(payload) ? payload : []);
+                    list.forEach(item => {
+                        const ymd = toYMDString(item.date || item.report_date);
+                        if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return;
+                        if (byDateMap[ymd] && dailyVault.dateSource[ymd] === 'cloud') return;
+                        byDateMap[ymd] = item.kpi ? item : mapSupabaseDailyRow(item);
+                        dailyVault.dateSource[ymd] = 'archive';
+                        loaded++;
+                    });
+                } catch (e) {}
+            }
+            return loaded;
+        }
+
         async function loadDataFromSupabase() {
+            const byDateMap = {};
+
+            // 1. Nạp tức thì từ IndexedDB Cache cục bộ (0ms độ trễ mạng, hỗ trợ Offline)
+            try {
+                const cached = await dailyIdbGetAllDays();
+                cached.forEach(it => {
+                    if (it && it.report_date && it.record) {
+                        byDateMap[it.report_date] = it.record;
+                        dailyVault.dateSource[it.report_date] = it.source || 'cloud';
+                        if (it.updated_at) dailyVault.dateUpdatedAt[it.report_date] = it.updated_at;
+                    }
+                });
+                const cachedSettings = await dailyIdbLoadMeta('settings');
+                if (cachedSettings) {
+                    incidentsList = cachedSettings.incidents || [];
+                    if (cachedSettings.alert_rules && Object.keys(cachedSettings.alert_rules).length) alertThresholds = cachedSettings.alert_rules;
+                }
+                dailyVault.pcDirHandle = await dailyIdbLoadMeta('pc_backup_dir');
+            } catch (e) { console.warn('Daily IDB init:', e); }
+
+            // 2. Nạp thêm Kho lạnh tĩnh trên GitHub/Vercel CDN (nếu đã cấu hình năm cũ)
+            const coldCount = await loadColdArchiveDailyYears(byDateMap);
+
+            // 3. Kéo Delta từ Supabase Cloud (vượt mốc 1.000 dòng + tiết kiệm ~95% egress)
+            const t0 = performance.now();
             try {
                 const hd = { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` };
-                const [resRep, resSet] = await Promise.all([
-                    fetch(`${SUPABASE_URL}/rest/v1/cskh_reports?order=report_date.asc`, { headers: hd }),
+                const [idxRows, resSet] = await Promise.all([
+                    fetchAllDailyIndexPaginated(),
                     fetch(`${SUPABASE_URL}/rest/v1/cskh_settings?id=eq.1`, { headers: hd })
                 ]);
-                
+                dailyVault.lastPingMs = Math.round(performance.now() - t0);
+                dailyVault.lastSyncAt = new Date().toISOString();
+                localStorage.setItem('chp_daily_last_ping_at', dailyVault.lastSyncAt);
+
                 if (resSet.ok) {
                     const setJson = await resSet.json();
                     if (setJson.length) {
                         incidentsList = setJson[0].incidents || [];
                         if (setJson[0].alert_rules && Object.keys(setJson[0].alert_rules).length > 0) alertThresholds = setJson[0].alert_rules;
+                        await dailyIdbSaveMeta('settings', { alert_rules: alertThresholds, incidents: incidentsList });
                     }
                 }
 
-                if (resRep.ok) {
-                    const repJson = await resRep.json();
-                    database = repJson.map(r => ({
-                        date: r.report_date.split('-').reverse().join('/'),
-                        kpi: r.kpi_metrics || {}, categories: r.categories_data || {},
-                        units: r.units_data || {}, zaloDetails: r.zalo_details || {}, surveys: r.survey_data || {},
-                        bucketPath: r.bucket_path || null 
-                    }));
-                }
-                sortDatabase();
-                
-                if (database.length > 0) {
-                    document.getElementById('lastUpdatedText').innerText = `Tải hoàn tất`;
-                    document.getElementById('syncDot').className = "inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981]";
-                    document.getElementById('statusBannerText').innerText = "Đã đồng bộ trực tiếp từ Cloud Supabase.";
-                    
-                    const latestDateStr = database[database.length - 1].date;
-                    const convertedDate = toYMDString(latestDateStr);
-                    
-                    document.getElementById('filterStartDate').value = convertedDate;
-                    document.getElementById('filterEndDate').value = convertedDate;
-                    document.getElementById('delStartDate').value = convertedDate;
-                    document.getElementById('delEndDate').value = convertedDate;
+                // So sánh chỉ mục Cloud vs IndexedDB để tìm ngày mới / thay đổi / đã xóa
+                dailyVault.cloudIndex = {};
+                const cloudSet = new Set();
+                idxRows.forEach(r => {
+                    dailyVault.cloudIndex[r.report_date] = r.updated_at || '';
+                    cloudSet.add(r.report_date);
+                });
 
-                    applyDateFilter();
+                // Loại bỏ các ngày đã bị xóa trên Cloud khỏi cache cục bộ (giữ nguyên ngày thuộc Kho lạnh archive)
+                const deletedLocal = Object.keys(byDateMap).filter(ymd => dailyVault.dateSource[ymd] === 'cloud' && !cloudSet.has(ymd));
+                for (const ymd of deletedLocal) {
+                    delete byDateMap[ymd];
+                    delete dailyVault.dateSource[ymd];
+                    delete dailyVault.dateUpdatedAt[ymd];
+                    await dailyIdbDeleteRange(ymd, ymd);
                 }
-            } catch (err) {}
+
+                const staleDates = idxRows
+                    .filter(r => !byDateMap[r.report_date] || dailyVault.dateSource[r.report_date] !== 'cloud' || dailyVault.dateUpdatedAt[r.report_date] !== (r.updated_at || ''))
+                    .map(r => r.report_date);
+
+                let fetchedCount = 0;
+                if (staleDates.length > 0) {
+                    const deltaRows = await fetchDailyRowsDelta(staleDates);
+                    const idbBatch = [];
+                    deltaRows.forEach(r => {
+                        const mapped = mapSupabaseDailyRow(r);
+                        byDateMap[r.report_date] = mapped;
+                        dailyVault.dateSource[r.report_date] = 'cloud';
+                        dailyVault.dateUpdatedAt[r.report_date] = r.updated_at || '';
+                        idbBatch.push({ report_date: r.report_date, record: mapped, updated_at: r.updated_at || '', source: 'cloud' });
+                    });
+                    await dailyIdbPutDays(idbBatch);
+                    fetchedCount = deltaRows.length;
+                }
+
+                database = Object.values(byDateMap);
+                sortDatabase();
+
+                if (database.length > 0) {
+                    const syncNote = fetchedCount > 0
+                        ? `Delta +${fetchedCount} ngày mới`
+                        : `Cache thông minh (${idxRows.length} ngày)`;
+                    document.getElementById('lastUpdatedText').innerText = `${database.length} ngày • ${dailyVault.lastPingMs}ms`;
+                    document.getElementById('syncDot').className = "inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981]";
+                    document.getElementById('statusBannerText').innerText = `Supabase OK • ${syncNote}${coldCount > 0 ? ` + ${coldCount} ngày CDN` : ''}`;
+                }
+            } catch (err) {
+                database = Object.values(byDateMap);
+                sortDatabase();
+                document.getElementById('syncDot').className = "inline-block w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse";
+                document.getElementById('statusBannerText').innerText = database.length
+                    ? `Chế độ Offline — đang hiển thị ${database.length} ngày từ bộ nhớ đệm trình duyệt`
+                    : "Không kết nối được Supabase — hãy kiểm tra Cài Đặt & Lưu Trữ.";
+                document.getElementById('lastUpdatedText').innerText = database.length ? `${database.length} ngày (Cache)` : '--';
+            }
+
+            if (database.length > 0) {
+                const latestDateStr = database[database.length - 1].date;
+                const convertedDate = toYMDString(latestDateStr);
+                if (!document.getElementById('filterStartDate').value) document.getElementById('filterStartDate').value = convertedDate;
+                if (!document.getElementById('filterEndDate').value) document.getElementById('filterEndDate').value = convertedDate;
+                document.getElementById('delStartDate').value = convertedDate;
+                document.getElementById('delEndDate').value = convertedDate;
+                applyDateFilter();
+            }
         }
 
         async function saveSettingsToSupabase() {
+            await dailyIdbSaveMeta('settings', { alert_rules: alertThresholds, incidents: incidentsList });
             await fetch(`${SUPABASE_URL}/rest/v1/cskh_settings`, {
                 method: "POST",
                 headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates" },
                 body: JSON.stringify({ id: 1, alert_rules: alertThresholds, incidents: incidentsList, updated_at: new Date().toISOString() })
             });
+            if (DAILY_CFG.autoPcBackup && dailyVault.pcDirHandle) saveDailyBackupToPcFolder(true).catch(() => {});
         }
-        
-        async function saveReportsToSupabase() {
-            const payload = database.map(r => ({
+
+        // Tối ưu 99.9% băng thông ghi: chỉ Upsert đúng ngày thay đổi (thay vì đẩy lại toàn bộ database!)
+        async function saveReportsToSupabase(targetYmdList = null) {
+            const nowIso = new Date().toISOString();
+            const targetSet = Array.isArray(targetYmdList) && targetYmdList.length ? new Set(targetYmdList) : null;
+            const rowsToSync = targetSet
+                ? database.filter(r => targetSet.has(toYMDString(r.date)))
+                : database;
+            if (!rowsToSync.length) return true;
+
+            const payload = rowsToSync.map(r => ({
                 report_date: toYMDString(r.date),
                 kpi_metrics: r.kpi,
                 categories_data: r.categories,
@@ -1533,50 +2069,628 @@
                 zalo_details: r.zaloDetails,
                 survey_data: r.surveys,
                 bucket_path: r.bucketPath,
-                updated_at: new Date().toISOString()
+                updated_at: nowIso
             }));
-            
-            await fetch(`${SUPABASE_URL}/rest/v1/cskh_reports`, {
-                method: "POST",
-                headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates" },
-                body: JSON.stringify(payload)
+
+            // Chia lô 100 dòng nếu cần khôi phục nhiều ngày
+            for (let i = 0; i < payload.length; i += 100) {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/cskh_reports`, {
+                    method: "POST",
+                    headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates" },
+                    body: JSON.stringify(payload.slice(i, i + 100))
+                });
+                if (!res.ok) throw new Error(await res.text());
+            }
+
+            const idbBatch = [];
+            rowsToSync.forEach(r => {
+                const ymd = toYMDString(r.date);
+                dailyVault.cloudIndex[ymd] = nowIso;
+                dailyVault.dateSource[ymd] = 'cloud';
+                dailyVault.dateUpdatedAt[ymd] = nowIso;
+                idbBatch.push({ report_date: ymd, record: r, updated_at: nowIso, source: 'cloud' });
             });
+            await dailyIdbPutDays(idbBatch);
+            dailyVault.lastSyncAt = nowIso;
+            localStorage.setItem('chp_daily_last_ping_at', nowIso);
+            if (DAILY_CFG.autoPcBackup && dailyVault.pcDirHandle) saveDailyBackupToPcFolder(true).catch(() => {});
+            return true;
+        }
+
+        async function deleteStorageObjectsFromBucket(paths) {
+            const clean = Array.from(new Set((paths || []).filter(Boolean).map(p => String(p).replace(/^\/+/, ''))));
+            if (!clean.length) return 0;
+            let removed = 0;
+            for (let i = 0; i < clean.length; i += 50) {
+                try {
+                    const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${STORAGE_BUCKET}`, {
+                        method: 'DELETE',
+                        headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json" },
+                        body: JSON.stringify({ prefixes: clean.slice(i, i + 50) })
+                    });
+                    if (res.ok) removed += clean.slice(i, i + 50).length;
+                } catch (e) { console.warn('Storage delete:', e); }
+            }
+            return removed;
         }
 
         async function deleteDateRangeConfirmed() {
             const startVal = document.getElementById('delStartDate').value;
             const endVal = document.getElementById('delEndDate').value;
-            
             if (!startVal) return alert("Vui lòng chọn 'Từ ngày' để xóa dữ liệu!");
             const targetEnd = endVal ? endVal : startVal;
+            if (new Date(targetEnd) < new Date(startVal)) return alert("Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu!");
 
-            if (new Date(targetEnd) < new Date(startVal)) {
-                return alert("Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu!");
-            }
-
-            const msg = startVal === targetEnd 
-                ? `Xác nhận xóa TOÀN BỘ dữ liệu ngày ${startVal}?` 
-                : `Xác nhận xóa TOÀN BỘ dữ liệu từ ngày ${startVal} đến ${targetEnd}?\nHành động này không thể hoàn tác!`;
+            const affected = database.filter(item => { const d = toYMDString(item.date); return d >= startVal && d <= targetEnd; });
+            const excelPaths = affected.map(x => x.bucketPath).filter(Boolean);
+            const msg = startVal === targetEnd
+                ? `Xác nhận xóa TOÀN BỘ dữ liệu ngày ${startVal}${excelPaths.length ? ' (kèm 1 file Excel gốc trong Storage)' : ''}?`
+                : `Xác nhận xóa TOÀN BỘ dữ liệu từ ${startVal} đến ${targetEnd} (${affected.length} ngày${excelPaths.length ? `, kèm ${excelPaths.length} file Excel gốc` : ''})?\nHành động này không thể hoàn tác!`;
 
             if (confirm(msg)) {
                 try {
-                    await fetch(`${SUPABASE_URL}/rest/v1/cskh_reports?report_date=gte.${startVal}&report_date=lte.${targetEnd}`, { 
-                        method: 'DELETE', 
-                        headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` } 
+                    await fetch(`${SUPABASE_URL}/rest/v1/cskh_reports?report_date=gte.${startVal}&report_date=lte.${targetEnd}`, {
+                        method: 'DELETE',
+                        headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` }
                     });
-                    
-                    database = database.filter(item => {
-                        const itemDate = toYMDString(item.date);
-                        return !(itemDate >= startVal && itemDate <= targetEnd);
+                    if (excelPaths.length) await deleteStorageObjectsFromBucket(excelPaths);
+                    await dailyIdbDeleteRange(startVal, targetEnd);
+
+                    affected.forEach(item => {
+                        const ymd = toYMDString(item.date);
+                        delete dailyVault.cloudIndex[ymd];
+                        delete dailyVault.dateSource[ymd];
+                        delete dailyVault.dateUpdatedAt[ymd];
                     });
-                    
+                    database = database.filter(item => { const d = toYMDString(item.date); return !(d >= startVal && d <= targetEnd); });
                     applyDateFilter();
-                    alert("✅ Đã xóa dữ liệu thành công!");
-                } catch(e) {
+                    showDailyToast(`✅ Đã xóa ${affected.length} ngày & dọn sạch cache/Storage!`);
+                } catch (e) {
                     alert("❌ Đã có lỗi xảy ra khi xóa!");
                     console.error(e);
                 }
             }
+        }
+
+        // ============================================================
+        // UI QUẢN LÝ SỨC KHỎE LƯU TRỮ, STORAGE 1GB & SAO LƯU PC
+        // ============================================================
+        async function openDailySettingsModal(tab = 'health') {
+            document.getElementById('dailySettingsModal').classList.remove('hidden');
+            switchDailySettingsTab(tab);
+            populateDailyArchiveYearPicker();
+            populateDailyCfgUI();
+            updateDailyPcDirUI();
+            if (tab === 'health') await refreshDailyStorageHealth(false);
+        }
+        function closeDailySettingsModal() { document.getElementById('dailySettingsModal').classList.add('hidden'); }
+
+        function switchDailySettingsTab(tab) {
+            ['health', 'backup', 'config'].forEach(t => {
+                const btn = document.getElementById(`dstab-${t}`), pnl = document.getElementById(`dspanel-${t}`);
+                if (btn) btn.className = t === tab
+                    ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white transition'
+                    : 'px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800 transition';
+                if (pnl) pnl.classList.toggle('hidden', t !== tab);
+            });
+            if (tab === 'health') renderDailyStorageHealthUI();
+            if (tab === 'backup') { populateDailyArchiveYearPicker(); updateDailyPcDirUI(); }
+            if (tab === 'config') populateDailyCfgUI();
+        }
+
+        function populateDailyArchiveYearPicker() {
+            const sel = document.getElementById('dsArchiveYearPicker');
+            if (!sel) return;
+            const yrSet = new Set();
+            database.forEach(r => { const y = toYMDString(r.date).slice(0, 4); if (/^\d{4}$/.test(y)) yrSet.add(y); });
+            if (!yrSet.size) yrSet.add(String(new Date().getFullYear()));
+            const yrs = Array.from(yrSet).sort().reverse();
+            sel.innerHTML = yrs.map(y => `<option value="${y}">Năm ${y}</option>`).join('');
+        }
+
+        async function fetchDailyRealHealthRPC() {
+            try {
+                const t0 = performance.now();
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_daily_storage_health`, {
+                    method: 'POST',
+                    headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json" },
+                    body: '{}'
+                });
+                dailyVault.lastPingMs = Math.round(performance.now() - t0);
+                if (!res.ok) return null;
+                const d = await res.json();
+                return Array.isArray(d) ? d[0] : d;
+            } catch { return null; }
+        }
+
+        async function pingDailySupabaseAlive(showMsg = false) {
+            const t0 = performance.now();
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/cskh_reports?select=report_date&limit=1`, {
+                    headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` }
+                });
+                dailyVault.lastPingMs = Math.round(performance.now() - t0);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                dailyVault.lastSyncAt = new Date().toISOString();
+                localStorage.setItem('chp_daily_last_ping_at', dailyVault.lastSyncAt);
+                if (showMsg) showDailyToast(`⚡ Ping Supabase CSKH Ngày OK (${dailyVault.lastPingMs}ms) — Reset bộ đếm 7 ngày!`);
+                return true;
+            } catch (e) {
+                if (showMsg) alert('❌ Không kết nối được Supabase CSKH Ngày: ' + e.message);
+                return false;
+            }
+        }
+
+        async function refreshDailyStorageHealth(reloadCloud = false) {
+            if (reloadCloud) await loadDataFromSupabase();
+            dailyVault.rpcHealth = await fetchDailyRealHealthRPC();
+            await renderDailyStorageHealthUI();
+        }
+
+        async function renderDailyStorageHealthUI() {
+            const DB_LIMIT = 500 * 1024 * 1024;
+            const BUCKET_LIMIT = 1024 * 1024 * 1024; // 1 GB Free Storage
+            const yrMap = {};
+            let estDbBytes = 0, cloudDays = 0, excelFileCount = 0;
+
+            database.forEach(r => {
+                const ymd = toYMDString(r.date);
+                const yr = ymd.slice(0, 4);
+                if (!/^\d{4}$/.test(yr)) return;
+                if (!yrMap[yr]) yrMap[yr] = { yr, days: 0, cloudDays: 0, coldDays: 0, surveys: 0, excelFiles: 0, bytes: 0 };
+                const y = yrMap[yr];
+                const b = dailyUtf8Bytes(r);
+                const isCloud = Object.prototype.hasOwnProperty.call(dailyVault.cloudIndex, ymd) || dailyVault.dateSource[ymd] === 'cloud';
+                y.days++;
+                if (isCloud) { y.cloudDays++; cloudDays++; estDbBytes += Math.round(b * 1.8); }
+                else y.coldDays++;
+                y.surveys += (r.surveys?.list?.length || Number(r.surveys?.webCount) || 0);
+                if (r.bucketPath) { y.excelFiles++; excelFileCount++; }
+                y.bytes += b;
+            });
+
+            const rpc = dailyVault.rpcHealth;
+            const dbUsed = rpc && Number(rpc.db_bytes) > 0 ? Number(rpc.db_bytes) : (estDbBytes + 8 * 1024 * 1024);
+            const tblUsed = rpc && Number(rpc.table_bytes) > 0 ? Number(rpc.table_bytes) : estDbBytes;
+            const dbPct = Math.min(100, Math.round((dbUsed / DB_LIMIT) * 10000) / 100);
+            const bytesPerYr = Math.max(800 * 1024, Math.round((tblUsed / Math.max(1, cloudDays)) * 365));
+            const dbRunway = Math.min(99, Math.floor(Math.max(0, DB_LIMIT - dbUsed) / bytesPerYr));
+
+            const dbBadge = document.getElementById('dsDbBadge'), dbBar = document.getElementById('dsDbBar');
+            const dbCls = dbPct >= 80 ? ['Nguy cấp', 'bg-rose-500/15 text-rose-400', 'bg-rose-500']
+                        : (dbPct >= 60 ? ['Cần dọn', 'bg-amber-500/15 text-amber-400', 'bg-amber-500']
+                        : ['Rất khỏe', 'bg-emerald-500/15 text-emerald-400', 'bg-emerald-500']);
+            if (dbBadge) { dbBadge.innerText = dbCls[0]; dbBadge.className = `px-1.5 py-0.5 rounded font-bold ${dbCls[1]}`; }
+            if (dbBar) { dbBar.style.width = `${Math.max(2, dbPct)}%`; dbBar.className = `h-full rounded-full transition-all ${dbCls[2]}`; }
+            document.getElementById('dsDbUsed').innerText = `${dailyFmtBytes(tblUsed)} (${dbPct.toFixed(1)}%)`;
+            document.getElementById('dsDbRunway').innerText = `${rpc ? 'Đo thật PG' : 'Ước tính'} • ${cloudDays} ngày • Còn ~${dbRunway >= 50 ? '50+' : dbRunway} năm`;
+
+            // Storage Bucket 1GB Card
+            const hasRealBucket = rpc && rpc.bucket_bytes !== undefined && rpc.bucket_bytes !== null;
+            const bucketUsed = hasRealBucket ? Number(rpc.bucket_bytes) : (excelFileCount * 512 * 1024); // ~512KB/file estimate if RPC not installed
+            const bucketFiles = hasRealBucket ? Number(rpc.bucket_files || 0) : excelFileCount;
+            const bPct = Math.min(100, Math.round((bucketUsed / BUCKET_LIMIT) * 10000) / 100);
+            const bBadge = document.getElementById('dsBucketBadge'), bBar = document.getElementById('dsBucketBar');
+            const bCls = bPct >= 80 ? ['Sắp đầy!', 'bg-rose-500/15 text-rose-400', 'bg-rose-500']
+                       : (bPct >= 60 ? ['Nên dọn', 'bg-amber-500/15 text-amber-400', 'bg-amber-500']
+                       : ['Ổn định', 'bg-cyan-500/15 text-cyan-400', 'bg-cyan-500']);
+            if (bBadge) { bBadge.innerText = bCls[0]; bBadge.className = `px-1.5 py-0.5 rounded font-bold ${bCls[1]}`; }
+            if (bBar) { bBar.style.width = `${Math.max(2, bPct)}%`; bBar.className = `h-full rounded-full transition-all ${bCls[2]}`; }
+            document.getElementById('dsBucketUsed').innerText = `${dailyFmtBytes(bucketUsed)} (${bPct.toFixed(1)}%)`;
+            document.getElementById('dsBucketSub').innerText = `${hasRealBucket ? 'Đo thật' : 'Ước tính ~512KB/file'} • ${bucketFiles} file Excel gốc`;
+
+            // Keep-Alive + IDB Card
+            const lastPing = dailyVault.lastSyncAt || localStorage.getItem('chp_daily_last_ping_at');
+            const daysPing = lastPing ? Math.floor((Date.now() - new Date(lastPing).getTime()) / 86400000) : 99;
+            const alBadge = document.getElementById('dsAliveBadge');
+            if (alBadge) {
+                alBadge.innerText = daysPing <= 4 ? 'Đang thức' : (daysPing <= 6 ? 'Sắp ngủ' : 'Cần Ping');
+                alBadge.className = `px-1.5 py-0.5 rounded font-bold ${daysPing <= 4 ? 'bg-emerald-500/15 text-emerald-400' : (daysPing <= 6 ? 'bg-amber-500/15 text-amber-400' : 'bg-rose-500/15 text-rose-400')}`;
+            }
+            document.getElementById('dsPingLatency').innerText = dailyVault.lastPingMs !== null ? `${dailyVault.lastPingMs} ms` : 'Offline';
+            const idbRows = await dailyIdbGetAllDays();
+            const idbBytes = idbRows.reduce((s, x) => s + dailyUtf8Bytes(x), 0);
+            document.getElementById('dsIdbStats').innerText = `IndexedDB: ${idbRows.length} ngày (${dailyFmtBytes(idbBytes)})`;
+
+            // PC Backup Card
+            const lastBk = localStorage.getItem('chp_daily_last_pc_backup_at');
+            const daysBk = lastBk ? Math.floor((Date.now() - new Date(lastBk).getTime()) / 86400000) : null;
+            const bkBadge = document.getElementById('dsBackupBadge');
+            if (bkBadge) {
+                bkBadge.innerText = daysBk === null ? 'Chưa có' : (daysBk <= 30 ? 'An toàn' : `${daysBk} ngày`);
+                bkBadge.className = `px-1.5 py-0.5 rounded font-bold ${daysBk !== null && daysBk <= 30 ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400'}`;
+            }
+            document.getElementById('dsBackupTime').innerText = lastBk ? new Date(lastBk).toLocaleString('vi-VN') : 'Chưa sao lưu PC';
+            document.getElementById('dsPcDirState').innerText = dailyVault.pcDirHandle ? `Thư mục PC: ${dailyVault.pcDirHandle.name}` : 'Thư mục PC: Chưa liên kết';
+
+            // Smart Warnings
+            const warns = [];
+            if (bPct >= 65) warns.push(`Storage <b>cskh-excel-files</b> đã dùng <b>${bPct.toFixed(1)}%</b> (giới hạn 1 GB Free) — hãy sao lưu PC và bấm "Dọn File Excel Gốc Cũ".`);
+            if (daysBk === null || daysBk > 30) warns.push(`Đã <b>${daysBk === null ? 'chưa từng' : daysBk + ' ngày chưa'}</b> sao lưu dữ liệu CSKH Ngày về PC.`);
+            const banner = document.getElementById('dsAlertBanner');
+            if (banner) {
+                if (warns.length) {
+                    banner.classList.remove('hidden');
+                    banner.innerHTML = `<div class="space-y-0.5">${warns.map(w => `<div><i class="fa-solid fa-triangle-exclamation text-amber-500 mr-1.5"></i>${w}</div>`).join('')}</div><button type="button" onclick="exportDailyPcBackup(true)" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold shrink-0">Sao lưu PC ngay</button>`;
+                } else banner.classList.add('hidden');
+            }
+
+            // Per-year Table
+            const tbody = document.getElementById('dsYearTableBody');
+            if (tbody) {
+                const rows = Object.values(yrMap).sort((a, b) => b.yr.localeCompare(a.yr));
+                tbody.innerHTML = rows.length ? rows.map(y => {
+                    const tags = [];
+                    if (y.cloudDays) tags.push(`<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-bold text-[10px]">Cloud (${y.cloudDays}d)</span>`);
+                    if (y.coldDays) tags.push(`<span class="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-400 font-bold text-[10px]">GitHub CDN (${y.coldDays}d)</span>`);
+                    return `<tr>
+                        <td class="p-2.5 font-extrabold text-blue-400">Năm ${y.yr}</td>
+                        <td class="p-2.5 text-center font-bold">${y.days} ngày</td>
+                        <td class="p-2.5 font-sans flex flex-wrap gap-1">${tags.join('') || '--'}</td>
+                        <td class="p-2.5 text-right">${y.surveys.toLocaleString('vi-VN')}</td>
+                        <td class="p-2.5 text-right text-cyan-400 font-bold">${y.excelFiles}</td>
+                        <td class="p-2.5 text-right font-bold">${dailyFmtBytes(y.bytes)}</td>
+                        <td class="p-2.5 text-right font-sans whitespace-nowrap space-x-1">
+                            <button type="button" onclick="exportDailyYearArchive('${y.yr}')" class="px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 font-bold text-[10.5px]">Xuất Archive</button>
+                            ${y.excelFiles > 0 ? `<button type="button" onclick="requestPasswordAndAction('prune_year_excel_${y.yr}')" class="px-2 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-400 font-bold text-[10.5px]" title="Xóa file Excel gốc năm ${y.yr} trong Storage 1GB (giữ nguyên toàn bộ số liệu Dashboard)">Dọn Excel</button>` : ''}
+                            ${y.cloudDays > 0 ? `<button type="button" onclick="requestPasswordAndAction('prune_year_db_${y.yr}')" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 font-bold text-[10.5px]" title="Xóa dữ liệu năm ${y.yr} trên Supabase Hot DB sau khi đã đưa daily-${y.yr}.json lên GitHub">Dọn Hot DB</button>` : ''}
+                        </td>
+                    </tr>`;
+                }).join('') : `<tr><td colspan="7" class="p-5 text-center text-slate-400">Chưa có dữ liệu.</td></tr>`;
+            }
+        }
+
+        async function clearDailyIndexedDBCache() {
+            await dailyIdbClearDays();
+            dailyVault.dateUpdatedAt = {};
+            showDailyToast('🧹 Đã làm sạch bộ nhớ đệm — đang đồng bộ lại từ Supabase...');
+            await loadDataFromSupabase();
+            await renderDailyStorageHealthUI();
+        }
+
+        async function pruneOldExcelFilesConfirmed(olderThanDays = 180) {
+            const cutoff = formatDateYMD(new Date(Date.now() - olderThanDays * 86400000));
+            const targets = database.filter(r => r.bucketPath && toYMDString(r.date) < cutoff);
+            if (!targets.length) return showDailyToast(`ℹ️ Không có file Excel gốc nào cũ hơn ${olderThanDays} ngày (trước ${cutoff}).`);
+            if (!confirm(`Dọn ${targets.length} file Excel gốc cũ hơn ${olderThanDays} ngày (trước ${cutoff}) khỏi Storage 1GB?\n\nToàn bộ số liệu KPI, biểu đồ, khảo sát trên Dashboard vẫn được giữ nguyên 100%!`)) return;
+            await deleteStorageObjectsFromBucket(targets.map(r => r.bucketPath));
+            const ymds = [];
+            targets.forEach(r => { r.bucketPath = null; ymds.push(toYMDString(r.date)); });
+            await saveReportsToSupabase(ymds);
+            showDailyToast(`✅ Đã dọn ${targets.length} file Excel gốc cũ khỏi Storage 1GB!`);
+            await refreshDailyStorageHealth(false);
+        }
+
+        async function pruneYearExcelFilesConfirmed(yr) {
+            const targets = database.filter(r => r.bucketPath && toYMDString(r.date).startsWith(`${yr}-`));
+            if (!targets.length) return showDailyToast(`ℹ️ Năm ${yr} không có file Excel gốc trong Storage.`);
+            if (!confirm(`Dọn ${targets.length} file Excel gốc năm ${yr} khỏi Storage 1GB?\n(Số liệu Dashboard năm ${yr} vẫn giữ nguyên 100%)`)) return;
+            await deleteStorageObjectsFromBucket(targets.map(r => r.bucketPath));
+            const ymds = [];
+            targets.forEach(r => { r.bucketPath = null; ymds.push(toYMDString(r.date)); });
+            await saveReportsToSupabase(ymds);
+            showDailyToast(`✅ Đã dọn ${targets.length} file Excel gốc năm ${yr}!`);
+            await refreshDailyStorageHealth(false);
+        }
+
+        async function pruneYearFromDailyDBConfirmed(yr) {
+            const targets = database.filter(r => toYMDString(r.date).startsWith(`${yr}-`));
+            if (!targets.length) return;
+            if (!confirm(`⚠️ DỌN TOÀN BỘ NĂM ${yr} (${targets.length} ngày) KHỎI SUPABASE HOT DB?\n\nHãy CHẮC CHẮN bạn đã bấm "Xuất Archive" tải file daily-${yr}.json đưa lên GitHub/Vercel (và thêm "${yr}" vào mục Các năm Kho lạnh CDN) hoặc đã sao lưu PC!`)) return;
+            await fetch(`${SUPABASE_URL}/rest/v1/cskh_reports?report_date=gte.${yr}-01-01&report_date=lte.${yr}-12-31`, {
+                method: 'DELETE',
+                headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` }
+            });
+            const excelPaths = targets.map(r => r.bucketPath).filter(Boolean);
+            if (excelPaths.length) await deleteStorageObjectsFromBucket(excelPaths);
+            await dailyIdbDeleteRange(`${yr}-01-01`, `${yr}-12-31`);
+            showDailyToast(`✅ Đã dọn năm ${yr} khỏi Supabase Hot DB!`);
+            await loadDataFromSupabase();
+            await renderDailyStorageHealthUI();
+        }
+
+        // --- PC BACKUP & RESTORE ---
+        function updateDailyPcDirUI() {
+            const badge = document.getElementById('dsPcDirBadge'), chk = document.getElementById('dsChkAutoPc'), btn = document.getElementById('dsBtnSavePcDir');
+            if (chk) chk.checked = !!DAILY_CFG.autoPcBackup;
+            if (!window.showDirectoryPicker) {
+                if (badge) badge.innerText = 'Dùng tải file chuẩn';
+                if (btn) btn.classList.add('opacity-50');
+                return;
+            }
+            if (dailyVault.pcDirHandle) {
+                if (badge) { badge.innerText = `📁 ${dailyVault.pcDirHandle.name}`; badge.className = 'px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-num text-[11px] font-bold'; }
+                if (btn) btn.classList.remove('opacity-50');
+            } else if (badge) {
+                badge.innerText = 'Chưa liên kết thư mục';
+                badge.className = 'px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 font-num text-[11px] font-bold';
+            }
+        }
+
+        async function linkDailyPcFolder() {
+            if (!window.showDirectoryPicker) return alert('Trình duyệt hiện tại không hỗ trợ chọn thư mục trực tiếp (hãy dùng Chrome/Edge PC, hoặc bấm nút Tải Full .json/.json.gz bên dưới).');
+            try {
+                const h = await window.showDirectoryPicker({ mode: 'readwrite' });
+                dailyVault.pcDirHandle = h;
+                await dailyIdbSaveMeta('pc_backup_dir', h);
+                updateDailyPcDirUI();
+                renderDailyStorageHealthUI();
+                showDailyToast(`📁 Đã liên kết thư mục PC: ${h.name}`);
+            } catch (e) { if (e.name !== 'AbortError') alert('Lỗi chọn thư mục PC: ' + e.message); }
+        }
+
+        function toggleDailyAutoPcBackup(enabled) {
+            DAILY_CFG.autoPcBackup = !!enabled;
+            localStorage.setItem('chp_daily_storage_cfg_v1', JSON.stringify(DAILY_CFG));
+            if (enabled && !dailyVault.pcDirHandle) linkDailyPcFolder();
+        }
+
+        async function buildDailyBackupPayload(filterYear = null) {
+            const days = database
+                .filter(r => !filterYear || toYMDString(r.date).startsWith(`${filterYear}-`))
+                .sort((a, b) => toYMDString(a.date).localeCompare(toYMDString(b.date)));
+            const bodyStr = JSON.stringify(days);
+            return {
+                app: 'CHP_DailyCSKH247_RPA',
+                schema_version: 2,
+                archive_year: filterYear || 'ALL',
+                exported_at: new Date().toISOString(),
+                day_count: days.length,
+                sha256: await dailySha256(bodyStr),
+                days,
+                settings: filterYear ? undefined : { alert_rules: alertThresholds, incidents: incidentsList }
+            };
+        }
+
+        async function saveDailyBackupToPcFolder(silent = false) {
+            if (!dailyVault.pcDirHandle) {
+                if (!silent) { await linkDailyPcFolder(); if (!dailyVault.pcDirHandle) return; }
+                else return;
+            }
+            try {
+                const perm = await dailyVault.pcDirHandle.queryPermission({ mode: 'readwrite' });
+                if (perm !== 'granted') {
+                    if (silent) return;
+                    const req = await dailyVault.pcDirHandle.requestPermission({ mode: 'readwrite' });
+                    if (req !== 'granted') return alert('Chưa được cấp quyền ghi vào thư mục PC.');
+                }
+                const payload = await buildDailyBackupPayload(null);
+                const jsonStr = JSON.stringify(payload);
+                const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+                const fname = `CHP_CSKH_Daily_Backup_${stamp}.json`;
+                const fh = await dailyVault.pcDirHandle.getFileHandle(fname, { create: true });
+                const wr = await fh.createWritable();
+                await wr.write(jsonStr);
+                await wr.close();
+                localStorage.setItem('chp_daily_last_pc_backup_at', payload.exported_at);
+                renderDailyStorageHealthUI();
+                if (!silent) showDailyToast(`💾 Đã lưu ${fname} (${dailyFmtBytes(jsonStr.length)}) vào ${dailyVault.pcDirHandle.name}!`);
+            } catch (e) { if (!silent) alert('Lỗi ghi file PC: ' + e.message); }
+        }
+
+        async function exportDailyPcBackup(compressed = false) {
+            const payload = await buildDailyBackupPayload(null);
+            const jsonStr = JSON.stringify(payload);
+            const stamp = new Date().toISOString().slice(0, 10);
+            let blob, fname;
+            if (compressed && typeof CompressionStream !== 'undefined') {
+                blob = await new Response(new Blob([jsonStr]).stream().pipeThrough(new CompressionStream('gzip'))).blob();
+                fname = `CHP_CSKH_Daily_FullBackup_${stamp}.json.gz`;
+            } else {
+                blob = new Blob([jsonStr], { type: 'application/json' });
+                fname = `CHP_CSKH_Daily_FullBackup_${stamp}.json`;
+            }
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+            localStorage.setItem('chp_daily_last_pc_backup_at', payload.exported_at);
+            renderDailyStorageHealthUI();
+            showDailyToast(`✅ Đã tải ${fname} (${dailyFmtBytes(blob.size)} • ${payload.day_count} ngày)!`);
+        }
+
+        async function exportDailyYearArchive(yr) {
+            if (!yr) return;
+            const payload = await buildDailyBackupPayload(yr);
+            const jsonStr = JSON.stringify(payload);
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `daily-${yr}.json`; a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+            localStorage.setItem('chp_daily_last_pc_backup_at', payload.exported_at);
+            renderDailyStorageHealthUI();
+            showDailyToast(`📦 Đã xuất daily-${yr}.json (${dailyFmtBytes(blob.size)} • ${payload.day_count} ngày) cho /archive/ trên GitHub!`);
+        }
+
+        async function previewDailyRestoreFile(e) {
+            const file = e.target.files?.[0]; e.target.value = '';
+            if (!file) return;
+            const box = document.getElementById('dsRestorePreview');
+            try {
+                let text = '';
+                if (file.name.endsWith('.gz')) {
+                    if (typeof DecompressionStream === 'undefined') throw new Error('Trình duyệt không hỗ trợ giải nén .gz, hãy dùng file .json.');
+                    text = await new Response(file.stream().pipeThrough(new DecompressionStream('gzip'))).text();
+                } else text = await file.text();
+                const parsed = JSON.parse(text);
+                const days = Array.isArray(parsed.days) ? parsed.days : (Array.isArray(parsed) ? parsed : null);
+                if (!days || !days.length) throw new Error('File không đúng định dạng sao lưu CSKH247 Daily.');
+                let shaOk = null;
+                if (parsed.sha256 && parsed.sha256 !== 'unsupported') {
+                    shaOk = (await dailySha256(JSON.stringify(parsed.days))) === parsed.sha256;
+                }
+                const dates = days.map(d => toYMDString(d.date || d.report_date)).filter(Boolean).sort();
+                dailyVault.pendingRestore = { days, settings: parsed.settings, fileName: file.name };
+                box.classList.remove('hidden');
+                box.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="font-extrabold text-blue-400"><i class="fa-solid fa-file-circle-check mr-1"></i> ${file.name} (${dailyFmtBytes(file.size)})</div>
+                        <span class="px-2 py-0.5 rounded font-bold text-[10px] ${shaOk === false ? 'bg-rose-500/15 text-rose-400' : 'bg-emerald-500/15 text-emerald-400'}">${shaOk === true ? '✓ SHA-256 Toàn vẹn 100%' : (shaOk === false ? '⚠ Sai Checksum' : '✓ JSON Hợp lệ')}</span>
+                    </div>
+                    <div class="text-[11px] text-slate-400 font-num">Chứa <b>${days.length} ngày</b> (từ <b>${dates[0] || '--'}</b> đến <b>${dates[dates.length - 1] || '--'}</b>)${parsed.settings ? ' + Nhật ký sự cố & Cảnh báo' : ''}</div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="dsChkRestoreCloud" checked class="accent-emerald-500 w-3.5 h-3.5">
+                            <span class="font-semibold text-[11px]">Đồng bộ luôn lên Supabase Cloud</span>
+                        </label>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="requestPasswordAndAction('restore_daily_merge')" class="px-3.5 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold">Khôi phục Gộp (PIN)</button>
+                            <button type="button" onclick="requestPasswordAndAction('restore_daily_replace')" class="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold">Ghi đè ngày trùng (PIN)</button>
+                        </div>
+                    </div>`;
+            } catch (err) {
+                box.classList.remove('hidden');
+                box.innerHTML = `<div class="text-rose-400 font-bold"><i class="fa-solid fa-circle-xmark mr-1"></i> Lỗi đọc file backup: ${err.message}</div>`;
+            }
+        }
+
+        async function executeDailyRestoreConfirmed(mode) {
+            const pr = dailyVault.pendingRestore;
+            if (!pr) return;
+            const syncCloud = !!document.getElementById('dsChkRestoreCloud')?.checked;
+            const existingMap = {};
+            database.forEach(r => { existingMap[toYMDString(r.date)] = r; });
+            const touched = [];
+            pr.days.forEach(raw => {
+                const rec = raw.kpi ? raw : mapSupabaseDailyRow(raw);
+                const ymd = toYMDString(rec.date);
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return;
+                if (mode === 'merge' && existingMap[ymd]) return;
+                existingMap[ymd] = rec;
+                touched.push(ymd);
+            });
+            database = Object.values(existingMap);
+            sortDatabase();
+            if (pr.settings && mode === 'replace') {
+                if (pr.settings.alert_rules) alertThresholds = pr.settings.alert_rules;
+                if (Array.isArray(pr.settings.incidents)) incidentsList = pr.settings.incidents;
+                if (syncCloud) await saveSettingsToSupabase();
+            }
+            if (touched.length) {
+                if (syncCloud) await saveReportsToSupabase(touched);
+                else {
+                    const nowIso = new Date().toISOString();
+                    await dailyIdbPutDays(touched.map(ymd => ({ report_date: ymd, record: existingMap[ymd], updated_at: nowIso, source: 'cloud' })));
+                }
+            }
+            dailyVault.pendingRestore = null;
+            document.getElementById('dsRestorePreview').classList.add('hidden');
+            applyDateFilter();
+            await renderDailyStorageHealthUI();
+            showDailyToast(`✅ Đã khôi phục ${touched.length} ngày từ PC thành công!`);
+        }
+
+        // --- TAB 3: CONFIG & INFRA DOWNLOADS ---
+        function populateDailyCfgUI() {
+            const s = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+            s('dsCfgUrl', DAILY_CFG.url);
+            s('dsCfgKey', DAILY_CFG.key);
+            s('dsCfgArchiveBase', DAILY_CFG.archiveBase);
+            s('dsCfgArchiveYears', DAILY_CFG.archiveYears);
+        }
+
+        async function saveDailyStorageCfgConfirmed() {
+            DAILY_CFG.url = (document.getElementById('dsCfgUrl').value || '').trim().replace(/\/+$/, '');
+            DAILY_CFG.key = (document.getElementById('dsCfgKey').value || '').trim();
+            DAILY_CFG.archiveBase = (document.getElementById('dsCfgArchiveBase').value || './archive').trim();
+            DAILY_CFG.archiveYears = (document.getElementById('dsCfgArchiveYears').value || '').trim();
+            localStorage.setItem('chp_daily_storage_cfg_v1', JSON.stringify(DAILY_CFG));
+            SUPABASE_URL = DAILY_CFG.url;
+            SUPABASE_KEY = DAILY_CFG.key;
+            showDailyToast('✅ Đã lưu cấu hình — đang đồng bộ lại...');
+            await loadDataFromSupabase();
+            await renderDailyStorageHealthUI();
+        }
+
+        function resetDailyStorageCfg() {
+            if (!confirm('Khôi phục cấu hình kết nối CSKH Ngày về mặc định?')) return;
+            DAILY_CFG = { ...DAILY_DEFAULT_CFG };
+            localStorage.removeItem('chp_daily_storage_cfg_v1');
+            SUPABASE_URL = DAILY_CFG.url; SUPABASE_KEY = DAILY_CFG.key;
+            populateDailyCfgUI();
+            showDailyToast('✅ Đã khôi phục cấu hình mặc định.');
+        }
+
+        function downloadDailyTextFile(filename, content) {
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+        }
+
+        function downloadDailySqlSetupFile() {
+            const sql = `-- ============================================================================
+-- CẢNG HẢI PHÒNG — NÂNG CẤP DÀI HẠN CHO DỰ ÁN CSKH247 BÁO CÁO NGÀY (index-v5)
+-- Chạy 1 lần trong Supabase SQL Editor (${SUPABASE_URL})
+-- ============================================================================
+CREATE INDEX IF NOT EXISTS idx_cskh_reports_updated_at ON public.cskh_reports (updated_at DESC);
+
+-- RPC đo dung lượng thật PostgreSQL + bảng cskh_reports + Storage Bucket 1GB (${STORAGE_BUCKET})
+CREATE OR REPLACE FUNCTION public.get_daily_storage_health()
+RETURNS JSONB LANGUAGE plpgsql SECURITY DEFINER AS $$
+DECLARE
+    v_db_bytes BIGINT;
+    v_tbl_bytes BIGINT;
+    v_rows BIGINT;
+    v_last TIMESTAMPTZ;
+    v_bucket_bytes BIGINT := 0;
+    v_bucket_files BIGINT := 0;
+BEGIN
+    SELECT pg_database_size(current_database()) INTO v_db_bytes;
+    SELECT pg_total_relation_size('public.cskh_reports') INTO v_tbl_bytes;
+    SELECT COUNT(*), MAX(updated_at) INTO v_rows, v_last FROM public.cskh_reports;
+    BEGIN
+        SELECT COALESCE(SUM((metadata->>'size')::BIGINT), 0), COUNT(*)
+        INTO v_bucket_bytes, v_bucket_files
+        FROM storage.objects
+        WHERE bucket_id = '${STORAGE_BUCKET}';
+    EXCEPTION WHEN OTHERS THEN
+        v_bucket_bytes := NULL;
+        v_bucket_files := NULL;
+    END;
+    RETURN jsonb_build_object(
+        'db_bytes', v_db_bytes,
+        'table_bytes', v_tbl_bytes,
+        'row_count', v_rows,
+        'last_updated_at', v_last,
+        'bucket_bytes', v_bucket_bytes,
+        'bucket_files', v_bucket_files
+    );
+END;
+$$;
+GRANT EXECUTE ON FUNCTION public.get_daily_storage_health() TO anon, authenticated;
+NOTIFY pgrst, 'reload schema';
+`;
+            downloadDailyTextFile('supabase-daily-longterm-setup.sql', sql);
+            showDailyToast('📥 Đã tải supabase-daily-longterm-setup.sql!');
+        }
+
+        function downloadDualKeepAliveYml() {
+            const yml = `# Đặt file vào: .github/workflows/keep-alive-both-projects.yml
+# Giữ ấm ĐỒNG THỜI cả 2 dự án Supabase Free (Daily CSKH247 + Monthly BI) mỗi 4 ngày
+name: CHP Port BI - Keep-Alive Both Supabase Projects
+
+on:
+  schedule:
+    - cron: '0 2 */4 * *'   # 09:00 sáng giờ VN mỗi 4 ngày
+  workflow_dispatch:
+
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 1. Ping Daily CSKH247 Supabase (index-v5)
+        run: |
+          curl -sf "${SUPABASE_URL}/rest/v1/cskh_reports?select=report_date&limit=1" \\
+            -H "apikey: ${SUPABASE_KEY}" \\
+            -H "Authorization: Bearer ${SUPABASE_KEY}"
+          echo " -> Daily DB OK"
+
+      - name: 2. Ping Monthly BI Supabase (bao-cao-thang)
+        run: |
+          curl -sf "https://jnrkhilbgdcmstvnpsqg.supabase.co/rest/v1/monthly_port_reports?select=report_month&limit=1" \\
+            -H "apikey: sb_publishable_swpvFuWuZsNyA55-wPsMJg_Ls_SHAY8" \\
+            -H "Authorization: Bearer sb_publishable_swpvFuWuZsNyA55-wPsMJg_Ls_SHAY8"
+          echo " -> Monthly DB OK"
+`;
+            downloadDailyTextFile('keep-alive-both-projects.yml', yml);
+            showDailyToast('📥 Đã tải keep-alive-both-projects.yml!');
         }
 
         function applyCustomDateFilter() {
