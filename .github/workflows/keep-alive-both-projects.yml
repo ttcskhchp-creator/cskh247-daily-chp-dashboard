@@ -1,0 +1,28 @@
+# Đặt file này vào: .github/workflows/keep-alive-both-projects.yml (chỉ cần đặt ở 1 trong 2 repo GitHub)
+# Tác dụng: Cứ 4 ngày tự động Ping giữ ấm ĐỒNG THỜI cả 2 dự án Supabase Free (Daily + Monthly)
+name: CHP Port BI - Keep-Alive Both Supabase Projects
+
+on:
+  schedule:
+    - cron: '0 2 */4 * *'   # 09:00 sáng giờ VN mỗi 4 ngày
+  workflow_dispatch:         # Cho phép bấm chạy thử tay bất cứ lúc nào
+
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 1. Ping Daily CSKH247 Supabase (index-v5)
+        run: |
+          curl -sf "https://mcbdazrdhdrinnpuxdys.supabase.co/rest/v1/cskh_reports?select=report_date&limit=1" \
+            -H "apikey: sb_publishable_4CWN9Ny-tu5oSEhlSuzJ_w__mP8oRhm" \
+            -H "Authorization: Bearer sb_publishable_4CWN9Ny-tu5oSEhlSuzJ_w__mP8oRhm"
+          echo ""
+          echo "Daily CSKH247 Supabase OK"
+
+      - name: 2. Ping Monthly BI Supabase (bao-cao-thang)
+        run: |
+          curl -sf "https://jnrkhilbgdcmstvnpsqg.supabase.co/rest/v1/monthly_port_reports?select=report_month&limit=1" \
+            -H "apikey: sb_publishable_swpvFuWuZsNyA55-wPsMJg_Ls_SHAY8" \
+            -H "Authorization: Bearer sb_publishable_swpvFuWuZsNyA55-wPsMJg_Ls_SHAY8"
+          echo ""
+          echo "Monthly BI Supabase OK at $(date -u)"
